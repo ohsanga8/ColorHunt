@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "962417835399",
+    "project_id": "colorhunt-30166",
+    "storage_bucket": "colorhunt-30166.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:962417835399:android:0e8fa9a1fac4f006c46722",
+        "android_client_info": {
+          "package_name": "com.colorhunter.colorhunt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3mfvKikvnoFjKn6x1xV4nP4LwXTQAYME"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

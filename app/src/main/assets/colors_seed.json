@@ -1,0 +1,50 @@
+[
+  {
+    "colorId": "color_red",
+    "name": "클래식 레드",
+    "hex": "#FF0000",
+    "category": "Red"
+  },
+  {
+    "colorId": "color_sky_blue",
+    "name": "스카이 블루",
+    "hex": "#87CEEB",
+    "category": "Blue"
+  },
+  {
+    "colorId": "color_forest_green",
+    "name": "포레스트 그린",
+    "hex": "#228B22",
+    "category": "Green"
+  },
+  {
+    "colorId": "color_sun_yellow",
+    "name": "선샤인 옐로우",
+    "hex": "#FFD700",
+    "category": "Yellow"
+  },
+  {
+    "colorId": "color_coral_pink",
+    "name": "코랄 핑크",
+    "hex": "#F08080",
+    "category": "Pink"
+  },
+  {
+    "colorId": "color_deep_purple",
+    "name": "딥 퍼플",
+    "hex": "#800080",
+    "category": "Purple"
+  },
+  {
+    "colorId": "color_earth_brown",
+    "name": "어스 브라운",
+    "hex": "#8B4513",
+    "category": "Brown"
+  },
+  {
+    "colorId": "color_charcoal_gray",
+    "name": "차콜 그레이",
+    "hex": "#36454F",
+    "category": "Gray"
+  }
+]
