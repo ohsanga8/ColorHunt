@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.colorhunt.colorhunt"
+        applicationId = "com.colorhunter.colorhunt"
         minSdk = 34
         targetSdk = 37
         versionCode = 1
