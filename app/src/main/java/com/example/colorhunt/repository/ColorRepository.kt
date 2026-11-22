@@ -1,0 +1,225 @@
+package com.example.colorhunt.repository
+
+import android.content.Context
+import android.graphics.Bitmap
+import com.example.colorhunt.model.ColorItem
+import com.example.colorhunt.model.FindRecord
+import com.example.colorhunt.model.ThemeChallenge
+import com.example.colorhunt.model.UserProfile
+import com.example.colorhunt.util.ImageBase64Helper
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+import org.json.JSONArray
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.abs
+
+data class HomeStats(
+    val weeklyCounts: List<Int>,   // 월(0) ~ 일(6) 요일별 수집 횟수
+    val weeklyTotal: Int,          // 이번 주 총 수집 장수
+    val streakDays: Int,           // 연속 기록 일수
+    val averageSimilarity: Int     // 평균 닮은 정도 (%)
+)
+
+class ColorRepository(
+    private val db: FirebaseFirestore = FirebaseFirestore.getInstance(),
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+) {
+    private val colorsCollection = db.collection("colors")
+    private val themesCollection = db.collection("themes")
+    private val findsCollection = db.collection("finds")
+    private val usersCollection = db.collection("users")
+
+    /**
+     * 앱 최초 실행 시 assets의 시드 JSON을 Firestore에 등록 (이미 있으면 건너뜀)
+     */
+    suspend fun seedInitialDataIfNeeded(context: Context): Result<Unit> = runCatching {
+        val existingColors = colorsCollection.limit(1).get().await()
+        if (existingColors.isEmpty) {
+            val colorsJson = context.assets.open("colors_seed.json")
+                .bufferedReader().use { it.readText() }
+            val colorArray = JSONArray(colorsJson)
+            val batch = db.batch()
+            for (i in 0 until colorArray.length()) {
+                val obj = colorArray.getJSONObject(i)
+                val item = ColorItem(
+                    colorId = obj.optString("colorId"),
+                    name = obj.optString("name"),
+                    hex = obj.optString("hex"),
+                    category = obj.optString("category")
+                )
+                if (item.colorId.isNotBlank()) {
+                    batch.set(colorsCollection.document(item.colorId), item)
+                }
+            }
+            batch.commit().await()
+        }
+
+        val existingThemes = themesCollection.limit(1).get().await()
+        if (existingThemes.isEmpty) {
+            val themesJson = context.assets.open("themes_seed.json")
+                .bufferedReader().use { it.readText() }
+            val themeArray = JSONArray(themesJson)
+            val batch = db.batch()
+            for (i in 0 until themeArray.length()) {
+                val obj = themeArray.getJSONObject(i)
+                val targetJson = obj.optJSONArray("targetColorIds") ?: JSONArray()
+                val targets = buildList {
+                    for (j in 0 until targetJson.length()) {
+                        add(targetJson.getString(j))
+                    }
+                }
+                val theme = ThemeChallenge(
+                    themeId = obj.optString("themeId"),
+                    title = obj.optString("title"),
+                    description = obj.optString("description"),
+                    thumbnailUrl = obj.optString("thumbnailUrl"),
+                    targetColorIds = targets
+                )
+                if (theme.themeId.isNotBlank()) {
+                    batch.set(themesCollection.document(theme.themeId), theme)
+                }
+            }
+            batch.commit().await()
+        }
+    }
+
+    suspend fun getAllColors(): Result<List<ColorItem>> = runCatching {
+        colorsCollection.get().await().toObjects(ColorItem::class.java)
+    }
+
+    suspend fun getAllThemes(): Result<List<ThemeChallenge>> = runCatching {
+        themesCollection.get().await().toObjects(ThemeChallenge::class.java)
+    }
+
+    /**
+     * 날짜(YYYY-MM-DD) 기준 오늘의 색 결정적 조회 (모든 유저가 같은 날 같은 색을 봄)
+     */
+    suspend fun getDailyColor(date: LocalDate = LocalDate.now()): Result<ColorItem?> = runCatching {
+        val colors = colorsCollection.get().await()
+            .toObjects(ColorItem::class.java)
+            .sortedBy { it.colorId }
+        if (colors.isEmpty()) return@runCatching null
+
+        val index = abs(date.toString().hashCode()) % colors.size
+        colors[index]
+    }
+
+    /**
+     * 수집 기록 저장 + UserProfile 달성률 원자적 업데이트 (Base64 이미지 자동 변환 포함)
+     */
+    suspend fun saveFindRecord(
+        record: FindRecord,
+        capturedBitmap: Bitmap? = null
+    ): Result<FindRecord> = runCatching {
+        val uid = record.uid.ifBlank {
+            auth.currentUser?.uid ?: error("로그인이 필요합니다.")
+        }
+        val docRef = if (record.findId.isBlank()) {
+            findsCollection.document()
+        } else {
+            findsCollection.document(record.findId)
+        }
+
+        val imagePayload = if (capturedBitmap != null) {
+            ImageBase64Helper.bitmapToBase64(capturedBitmap)
+        } else {
+            record.photoUrl
+        }
+
+        val finalRecord = record.copy(
+            findId = docRef.id,
+            uid = uid,
+            photoUrl = imagePayload,
+            createdAt = if (record.createdAt == 0L) System.currentTimeMillis() else record.createdAt
+        )
+
+        val userRef = usersCollection.document(uid)
+        db.runTransaction { transaction ->
+            val userSnap = transaction.get(userRef)
+            val profile = userSnap.toObject(UserProfile::class.java)
+                ?: UserProfile(uid = uid)
+
+            transaction.set(docRef, finalRecord)
+
+            if (finalRecord.colorId.isNotBlank() &&
+                !profile.collectedColorIds.contains(finalRecord.colorId)
+            ) {
+                val updatedIds = profile.collectedColorIds + finalRecord.colorId
+                transaction.update(
+                    userRef,
+                    mapOf(
+                        "collectedColorIds" to updatedIds,
+                        "totalCollected" to updatedIds.size
+                    )
+                )
+            }
+        }.await()
+
+        finalRecord
+    }
+
+    /**
+     * 내 수집 기록 조회 (colorId를 넘기면 해당 색상만 필터링, 최신순)
+     */
+    suspend fun getMyFinds(
+        uid: String? = auth.currentUser?.uid,
+        colorId: String? = null
+    ): Result<List<FindRecord>> = runCatching {
+        val targetUid = uid ?: error("로그인이 필요합니다.")
+        val docs = findsCollection.whereEqualTo("uid", targetUid).get().await()
+            .toObjects(FindRecord::class.java)
+
+        docs.filter { colorId.isNullOrBlank() || it.colorId == colorId }
+            .sortedByDescending { it.createdAt }
+    }
+
+    /**
+     * V3 홈 화면용 통계 계산 (이번 주 요일별 수집, 연속 기록, 평균 유사도)
+     */
+    suspend fun getHomeStats(
+        uid: String? = auth.currentUser?.uid
+    ): Result<HomeStats> = runCatching {
+        val finds = getMyFinds(uid).getOrThrow()
+        if (finds.isEmpty()) {
+            return@runCatching HomeStats(List(7) { 0 }, 0, 0, 0)
+        }
+
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val monday = today.with(DayOfWeek.MONDAY)
+        val sunday = monday.plusDays(6)
+
+        val weeklyCounts = IntArray(7)
+        val collectedDates = mutableSetOf<LocalDate>()
+
+        finds.forEach { record ->
+            val date = Instant.ofEpochMilli(record.createdAt).atZone(zone).toLocalDate()
+            collectedDates.add(date)
+            if (!date.isBefore(monday) && !date.isAfter(sunday)) {
+                val dayIndex = date.dayOfWeek.value - 1 // 월=0 .. 일=6
+                weeklyCounts[dayIndex]++
+            }
+        }
+
+        // 연속 기록(오늘 또는 어제부터 거슬러 올라가며 카운트)
+        var streak = 0
+        var checkDate = if (collectedDates.contains(today)) today else today.minusDays(1)
+        while (collectedDates.contains(checkDate)) {
+            streak++
+            checkDate = checkDate.minusDays(1)
+        }
+
+        val avgSimilarity = finds.map { it.similarityScore }.average().toInt()
+
+        HomeStats(
+            weeklyCounts = weeklyCounts.toList(),
+            weeklyTotal = weeklyCounts.sum(),
+            streakDays = streak,
+            averageSimilarity = avgSimilarity
+        )
+    }
+}
