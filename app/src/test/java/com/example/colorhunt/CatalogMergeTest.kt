@@ -35,7 +35,8 @@ class CatalogMergeTest {
 
         assertEquals(listOf(updated, blue, mission), result.collectibleColors)
         assertEquals(listOf(updated, blue), result.basicColors)
-        assertEquals(legacy, result.colors.single { it.colorId == legacy.colorId })
+        assertEquals(legacy, result.colorsById[legacy.colorId])
+        assertEquals(updated, result.colorsById[tomato.colorId])
         assertEquals(listOf(winter), result.activeThemes)
         assertEquals(2, result.themes.size)
     }

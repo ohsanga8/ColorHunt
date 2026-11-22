@@ -64,7 +64,7 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
             }
         }
     }
-    val color = vm.colors.find { it.colorId == record?.colorId }
+    val color = vm.colorsById[record?.colorId]
     val preview by produceState<Bitmap?>(null, record, color, overlay, found, caption, vm) {
         value = null
         if (record != null && color != null) value = withContext(Dispatchers.Default) {

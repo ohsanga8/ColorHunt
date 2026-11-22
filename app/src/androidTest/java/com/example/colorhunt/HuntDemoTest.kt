@@ -100,7 +100,7 @@ class HuntDemoTest {
         for (y in 0 until 600) for (x in 0 until 800) image.setPixel(x, y, if (x < 400) Color.BLUE else Color.rgb(229,83,61))
         fixture.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }; image.recycle()
         compose.runOnIdle {
-            vm.start(vm.colors.first { it.colorId == "v3_e5533d" })
+            vm.start(vm.colorsById.getValue("v3_e5533d"))
             vm.acceptPhoto(fixture)
         }
         compose.waitUntil(15000) { vm.bitmap != null && vm.match != null && !vm.busy }
@@ -136,7 +136,7 @@ class HuntDemoTest {
         compose.onNodeWithText("다이어리").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithContentDescription("공유 카드 미리보기").fetchSemanticsNodes().isNotEmpty() }
         screenshot("07-card-separate")
-        val color = vm.colors.first { it.colorId == record.colorId }
+        val color = vm.colorsById.getValue(record.colorId)
         for (overlay in listOf(true, false)) {
             val rendered = ColorCard.render(File(record.localPhotoPath), record, color, overlay, true, "내가 찾은 토마토색")
             assertEquals(1080, rendered.width)

@@ -49,9 +49,10 @@ class HuntViewModel internal constructor(
     }
 
     private var catalog by mutableStateOf(ColorCatalog(emptyList(), emptyList(), emptyList()))
-    val colors: List<ColorItem> get() {
-        val goal = dailyColor ?: return catalog.colors
-        return if (catalog.colors.any { it.colorId == goal.colorId }) catalog.colors else catalog.colors + goal
+    val colorsById: Map<String, ColorItem> by derivedStateOf {
+        val index = catalog.colorsById
+        val goal = dailyColor
+        if (goal == null || goal.colorId in index) index else index + (goal.colorId to goal)
     }
     val basicColors: List<ColorItem> get() = catalog.basicColors
     val collectibleColors: List<ColorItem> get() = catalog.collectibleColors

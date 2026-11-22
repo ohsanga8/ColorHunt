@@ -49,6 +49,7 @@ class RepositoryWiringTest {
             compose.waitUntil(15000) { vm.collectibleColors == listOf(seed) }
             compose.runOnIdle {
                 org.junit.Assert.assertEquals(remote.colorId, vm.dailyColor?.colorId)
+                org.junit.Assert.assertEquals(remote, vm.colorsById[remote.colorId])
                 org.junit.Assert.assertEquals(remote.colorId, vm.dailyHistory[firstDate.toString()])
                 vm.refreshDate(firstDate.plusDays(1))
             }

@@ -57,7 +57,7 @@ internal fun mergeCatalog(
         if (theme.themeId.isNotBlank() && theme.title.isNotBlank()) themes[theme.themeId] = theme
     }
     val collectible = palette.values.toList()
-    val all = seed.colors.associateBy { it.colorId }.toMutableMap()
+    val all = seed.colorsById.toMutableMap()
     all.putAll(palette)
     return ColorCatalog(collectible, all.values.toList(), themes.values.toList(),
         basicColors = collectible.filter { it.collectionGroup == "basic" }, dailyCandidates = serverColors)

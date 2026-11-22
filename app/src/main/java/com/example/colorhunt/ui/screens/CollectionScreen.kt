@@ -44,7 +44,7 @@ internal fun CollectionScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
     val catalog = vm.collectibleColors
     val basic = vm.basicColors
     val mission = vm.themes.flatMap { it.targetColorIds }.toSet()
-    val colorsById = vm.colors.associateBy { it.colorId }
+    val colorsById = vm.colorsById
     var showCalendar by rememberSaveable { mutableStateOf(false) }
 
     TabPage(if (vm.nickname.isBlank() || vm.nickname == "게스트") stringResource(R.string.collection_title) else "${vm.nickname}의 색 도감") {

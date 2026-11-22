@@ -34,7 +34,7 @@ import com.example.colorhunt.ui.theme.swatch
 @Composable
 internal fun ChallengesScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
     val found = vm.collectedColorIds
-    val colorsById = vm.colors.associateBy { it.colorId }
+    val colorsById = vm.colorsById
     val groups = vm.activeThemes.groupBy { theme ->
         when {
             theme.isComplete(found) -> "완료"

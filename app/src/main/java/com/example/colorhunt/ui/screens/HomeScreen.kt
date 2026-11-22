@@ -70,7 +70,7 @@ internal fun HomeScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
                 items(records, key = { it.findId }) { record ->
                     val time = Instant.ofEpochMilli(record.createdAt).atZone(ZoneId.systemDefault()).toLocalTime()
                     val clock = time.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-                    HomeRecordRow(record, vm.colors.find { it.colorId == record.colorId }, clock, onColor)
+                    HomeRecordRow(record, vm.colorsById[record.colorId], clock, onColor)
                 }
                 return@LazyColumn
             }
@@ -148,7 +148,7 @@ internal fun HomeScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
                 Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 20.dp))
                     .padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((index, record) in recent.withIndex()) {
-                        val color = vm.colors.find { it.colorId == record.colorId }
+                        val color = vm.colorsById[record.colorId]
                         val at = Instant.ofEpochMilli(record.createdAt).atZone(ZoneId.systemDefault())
                         val group = vm.themes.firstOrNull { record.colorId in it.targetColorIds }
                         val label = if (group == null || vm.basicColors.any { it.colorId == record.colorId }) "기본 컬러" else group.title
