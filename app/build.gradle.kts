@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.colorhunter.colorhunt"
+        applicationId = "com.colorhunt.colorhunt"
         minSdk = 34
         targetSdk = 37
         versionCode = 1
@@ -37,6 +37,13 @@ android {
 }
 
 dependencies {
+    // Camera and screen state for the frontend demo.
+    val cameraXVersion = "1.6.2"
+    implementation("androidx.camera:camera-camera2:$cameraXVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
+    implementation("androidx.camera:camera-view:$cameraXVersion")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

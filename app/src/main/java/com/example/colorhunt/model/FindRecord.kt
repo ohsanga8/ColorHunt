@@ -7,7 +7,7 @@ data class FindRecord(
     val foundHex: String = "",              // 실제 사진에서 추출된 HEX 코드 (예: "#82CBE8")
     val similarityScore: Int = 0,           // 유사도 점수 (0 ~ 100)
     val localPhotoPath: String = "",        // 기기 내부 캐시/저장소 경로 (오프라인 렌더링용)
-    val photoUrl: String = "",              // Firebase Storage 업로드 이미지 원격 URL
+    val photoUrl: String = "",              // 팀 서버가 저장한 압축 JPEG 사진 데이터 (Base64)
     val memo: String = "",                  // 사용자 한줄 메모 (공유 카드 캡션용)
     val isPublic: Boolean = false,          // 발견 갤러리 공개 여부
     val createdAt: Long = 0L                // 수집 일시 (System.currentTimeMillis())

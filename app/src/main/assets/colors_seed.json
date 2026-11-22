@@ -1,50 +1,884 @@
 [
   {
-    "colorId": "color_red",
-    "name": "클래식 레드",
-    "hex": "#FF0000",
-    "category": "Red"
+    "colorId": "v3_e5533d",
+    "name": "Tomato",
+    "hex": "#E5533D",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_sky_blue",
-    "name": "스카이 블루",
-    "hex": "#87CEEB",
-    "category": "Blue"
+    "colorId": "v3_b5223b",
+    "name": "Cherry",
+    "hex": "#B5223B",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_forest_green",
-    "name": "포레스트 그린",
-    "hex": "#228B22",
-    "category": "Green"
+    "colorId": "v3_f08a6e",
+    "name": "Coral",
+    "hex": "#F08A6E",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_sun_yellow",
-    "name": "선샤인 옐로우",
-    "hex": "#FFD700",
-    "category": "Yellow"
+    "colorId": "v3_f4c3c2",
+    "name": "Blush",
+    "hex": "#F4C3C2",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_coral_pink",
-    "name": "코랄 핑크",
-    "hex": "#F08080",
-    "category": "Pink"
+    "colorId": "v3_d9677f",
+    "name": "Rose",
+    "hex": "#D9677F",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_deep_purple",
-    "name": "딥 퍼플",
-    "hex": "#800080",
-    "category": "Purple"
+    "colorId": "v3_a4483a",
+    "name": "Brick",
+    "hex": "#A4483A",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_earth_brown",
-    "name": "어스 브라운",
-    "hex": "#8B4513",
-    "category": "Brown"
+    "colorId": "v3_f2967f",
+    "name": "Salmon",
+    "hex": "#F2967F",
+    "collectionGroup": "basic"
   },
   {
-    "colorId": "color_charcoal_gray",
-    "name": "차콜 그레이",
-    "hex": "#36454F",
-    "category": "Gray"
+    "colorId": "v3_b48a97",
+    "name": "Mauve",
+    "hex": "#B48A97",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f47b2a",
+    "name": "Tangerine",
+    "hex": "#F47B2A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f9b47f",
+    "name": "Apricot",
+    "hex": "#F9B47F",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_b5562a",
+    "name": "Rust",
+    "hex": "#B5562A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_fbd3b0",
+    "name": "Peach",
+    "hex": "#FBD3B0",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f5d63d",
+    "name": "Lemon",
+    "hex": "#F5D63D",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_d4a82a",
+    "name": "Mustard",
+    "hex": "#D4A82A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f8e7a1",
+    "name": "Butter",
+    "hex": "#F8E7A1",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f2a93b",
+    "name": "Saffron",
+    "hex": "#F2A93B",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_e8b04b",
+    "name": "Honey",
+    "hex": "#E8B04B",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_b9d86a",
+    "name": "Lime",
+    "hex": "#B9D86A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_6fa84b",
+    "name": "Leaf",
+    "hex": "#6FA84B",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_6b7a3a",
+    "name": "Moss",
+    "hex": "#6B7A3A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_a9dfc1",
+    "name": "Mint",
+    "hex": "#A9DFC1",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_8a8b4a",
+    "name": "Olive",
+    "hex": "#8A8B4A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_2e5e3e",
+    "name": "Forest",
+    "hex": "#2E5E3E",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_a7b89a",
+    "name": "Sage",
+    "hex": "#A7B89A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_2f6b5a",
+    "name": "Pine",
+    "hex": "#2F6B5A",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_2a8c88",
+    "name": "Teal",
+    "hex": "#2A8C88",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_5cc6d0",
+    "name": "Aqua",
+    "hex": "#5CC6D0",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_8ccbf1",
+    "name": "Sky Blue",
+    "hex": "#8CCBF1",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_d6eaf5",
+    "name": "Ice",
+    "hex": "#D6EAF5",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_2d6fa8",
+    "name": "Ocean",
+    "hex": "#2D6FA8",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_4f6e96",
+    "name": "Denim",
+    "hex": "#4F6E96",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_2e4fb8",
+    "name": "Cobalt",
+    "hex": "#2E4FB8",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_7f95ae",
+    "name": "Steel",
+    "hex": "#7F95AE",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_24345c",
+    "name": "Navy",
+    "hex": "#24345C",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_1f2a36",
+    "name": "Ink",
+    "hex": "#1F2A36",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_cfd5db",
+    "name": "Fog",
+    "hex": "#CFD5DB",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_b9a6dc",
+    "name": "Lavender",
+    "hex": "#B9A6DC",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_d7c2e6",
+    "name": "Lilac",
+    "hex": "#D7C2E6",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_7a55b5",
+    "name": "Violet",
+    "hex": "#7A55B5",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_6e3b6e",
+    "name": "Plum",
+    "hex": "#6E3B6E",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f2f0ea",
+    "name": "Chalk",
+    "hex": "#F2F0EA",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_f6ead2",
+    "name": "Cream",
+    "hex": "#F6EAD2",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_e2cfa6",
+    "name": "Sand",
+    "hex": "#E2CFA6",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_c08a4e",
+    "name": "Caramel",
+    "hex": "#C08A4E",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_6b4632",
+    "name": "Cocoa",
+    "hex": "#6B4632",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_8e8a82",
+    "name": "Stone",
+    "hex": "#8E8A82",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_b9bbb7",
+    "name": "Concrete",
+    "hex": "#B9BBB7",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_3e4044",
+    "name": "Charcoal",
+    "hex": "#3E4044",
+    "collectionGroup": "basic"
+  },
+  {
+    "colorId": "v3_8ab55a",
+    "name": "Leaf Green",
+    "hex": "#8AB55A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_b8e0c0",
+    "name": "Spring Mint",
+    "hex": "#B8E0C0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a8d4f5",
+    "name": "Clear Sky",
+    "hex": "#A8D4F5",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e5cca0",
+    "name": "Dry Grass",
+    "hex": "#E5CCA0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_faf0df",
+    "name": "Petal White",
+    "hex": "#FAF0DF",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8c9a6b",
+    "name": "Moss Stone",
+    "hex": "#8C9A6B",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_6f9a5c",
+    "name": "Fern",
+    "hex": "#6F9A5C",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8b6e58",
+    "name": "Bark",
+    "hex": "#8B6E58",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_b9b4aa",
+    "name": "Pebble",
+    "hex": "#B9B4AA",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c9a6d6",
+    "name": "Wildflower",
+    "hex": "#C9A6D6",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f78b3b",
+    "name": "Persimmon",
+    "hex": "#F78B3B",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f9be4a",
+    "name": "Ginkgo",
+    "hex": "#F9BE4A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_fdc28c",
+    "name": "Apricot Glow",
+    "hex": "#FDC28C",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d9a886",
+    "name": "Chestnut Latte",
+    "hex": "#D9A886",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d5815f",
+    "name": "Maple",
+    "hex": "#D5815F",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e58a4e",
+    "name": "Pumpkin",
+    "hex": "#E58A4E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_b97a57",
+    "name": "Cinnamon",
+    "hex": "#B97A57",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e3b65c",
+    "name": "Harvest Gold",
+    "hex": "#E3B65C",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_9c4f55",
+    "name": "Burgundy Leaf",
+    "hex": "#9C4F55",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e3d3b8",
+    "name": "Oat",
+    "hex": "#E3D3B8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8ea9c4",
+    "name": "Glass Blue",
+    "hex": "#8EA9C4",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_6d7f98",
+    "name": "Slate",
+    "hex": "#6D7F98",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c2cad3",
+    "name": "Concrete Gray",
+    "hex": "#C2CAD3",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e4e4e4",
+    "name": "Fog White",
+    "hex": "#E4E4E4",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a9644f",
+    "name": "Brick Wall",
+    "hex": "#A9644F",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_eac45b",
+    "name": "Taxi Yellow",
+    "hex": "#EAC45B",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8d959e",
+    "name": "Steel",
+    "hex": "#8D959E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_55595e",
+    "name": "Asphalt",
+    "hex": "#55595E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d97fa0",
+    "name": "Neon Sign",
+    "hex": "#D97FA0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_4a6c8a",
+    "name": "Deep Sea",
+    "hex": "#4A6C8A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_7fa3bf",
+    "name": "Wave",
+    "hex": "#7FA3BF",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8cc3c0",
+    "name": "Lagoon",
+    "hex": "#8CC3C0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_cfe6e1",
+    "name": "Sea Foam",
+    "hex": "#CFE6E1",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e6d6b8",
+    "name": "Sand Beach",
+    "hex": "#E6D6B8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e99a8b",
+    "name": "Coral Reef",
+    "hex": "#E99A8B",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_5f8070",
+    "name": "Seaweed",
+    "hex": "#5F8070",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_efd3cc",
+    "name": "Shell Pink",
+    "hex": "#EFD3CC",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_5d7f9e",
+    "name": "Harbor Blue",
+    "hex": "#5D7F9E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a79583",
+    "name": "Driftwood",
+    "hex": "#A79583",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_6b4e44",
+    "name": "Espresso",
+    "hex": "#6B4E44",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c9a98a",
+    "name": "Latte",
+    "hex": "#C9A98A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a9b98a",
+    "name": "Matcha",
+    "hex": "#A9B98A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_ebc3c6",
+    "name": "Strawberry Milk",
+    "hex": "#EBC3C6",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f3eadb",
+    "name": "Cream Cheese",
+    "hex": "#F3EADB",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8a6553",
+    "name": "Mocha",
+    "hex": "#8A6553",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c98e55",
+    "name": "Caramel Drizzle",
+    "hex": "#C98E55",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8e8a92",
+    "name": "Earl Grey",
+    "hex": "#8E8A92",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e2bb7e",
+    "name": "Croissant",
+    "hex": "#E2BB7E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_7c7fa8",
+    "name": "Blueberry Muffin",
+    "hex": "#7C7FA8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f2cfd3",
+    "name": "Cherry Blossom",
+    "hex": "#F2CFD3",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d88aa0",
+    "name": "Azalea",
+    "hex": "#D88AA0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_edd27a",
+    "name": "Forsythia",
+    "hex": "#EDD27A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_b5cf8e",
+    "name": "New Leaf",
+    "hex": "#B5CF8E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_cfc2e0",
+    "name": "Lilac Mist",
+    "hex": "#CFC2E0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d96a6a",
+    "name": "Tulip Red",
+    "hex": "#D96A6A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f2bfa8",
+    "name": "Peach Blossom",
+    "hex": "#F2BFA8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c8dc9e",
+    "name": "Sprout",
+    "hex": "#C8DC9E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_9e8cc4",
+    "name": "Violet",
+    "hex": "#9E8CC4",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f5e6b8",
+    "name": "Butter Cream",
+    "hex": "#F5E6B8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f1f3f5",
+    "name": "Snow",
+    "hex": "#F1F3F5",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c6d6e3",
+    "name": "Frost Blue",
+    "hex": "#C6D6E3",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_5e7a6e",
+    "name": "Pine Needle",
+    "hex": "#5E7A6E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_b85c5c",
+    "name": "Mitten Red",
+    "hex": "#B85C5C",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8a6a58",
+    "name": "Cocoa Brown",
+    "hex": "#8A6A58",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a9c3d3",
+    "name": "Ice Lake",
+    "hex": "#A9C3D3",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a7a39d",
+    "name": "Wool Gray",
+    "hex": "#A7A39D",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c47f4e",
+    "name": "Hot Cider",
+    "hex": "#C47F4E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a84b4b",
+    "name": "Holly Berry",
+    "hex": "#A84B4B",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e9e2c8",
+    "name": "Starlight",
+    "hex": "#E9E2C8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_a9b1b8",
+    "name": "Rain Gray",
+    "hex": "#A9B1B8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_3f4e6b",
+    "name": "Umbrella Navy",
+    "hex": "#3F4E6B",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8fa9bf",
+    "name": "Puddle Blue",
+    "hex": "#8FA9BF",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_5a5f63",
+    "name": "Wet Asphalt",
+    "hex": "#5A5F63",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e8cf6a",
+    "name": "Raincoat Yellow",
+    "hex": "#E8CF6A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_7d858d",
+    "name": "Storm Cloud",
+    "hex": "#7D858D",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_6e8c6a",
+    "name": "Wet Leaf",
+    "hex": "#6E8C6A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c5ced6",
+    "name": "Drizzle",
+    "hex": "#C5CED6",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c56a5a",
+    "name": "Rubber Boot",
+    "hex": "#C56A5A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_dde3e6",
+    "name": "Window Mist",
+    "hex": "#DDE3E6",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_3a4258",
+    "name": "Midnight",
+    "hex": "#3A4258",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d98ba8",
+    "name": "Neon Rose",
+    "hex": "#D98BA8",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e8c57e",
+    "name": "Street Lamp",
+    "hex": "#E8C57E",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_5d77b0",
+    "name": "Night Blue",
+    "hex": "#5D77B0",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8fcfb4",
+    "name": "Mint Glow",
+    "hex": "#8FCFB4",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e6e2cc",
+    "name": "Moonlight",
+    "hex": "#E6E2CC",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_9a7fc6",
+    "name": "Neon Purple",
+    "hex": "#9A7FC6",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_c9605f",
+    "name": "Taillight",
+    "hex": "#C9605F",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_2e323c",
+    "name": "Shadow",
+    "hex": "#2E323C",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_6a9bc9",
+    "name": "Billboard Blue",
+    "hex": "#6A9BC9",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e9b97a",
+    "name": "Golden Hour",
+    "hex": "#E9B97A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_e59a86",
+    "name": "Coral Sky",
+    "hex": "#E59A86",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d7a3b3",
+    "name": "Dusk Pink",
+    "hex": "#D7A3B3",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_b7a9cf",
+    "name": "Lavender Haze",
+    "hex": "#B7A9CF",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_6e7596",
+    "name": "Twilight",
+    "hex": "#6E7596",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f2be94",
+    "name": "Apricot Sky",
+    "hex": "#F2BE94",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_d9a08f",
+    "name": "Rose Gold",
+    "hex": "#D9A08F",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_8f6e8f",
+    "name": "Plum Dusk",
+    "hex": "#8F6E8F",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_f0d49a",
+    "name": "Afterglow",
+    "hex": "#F0D49A",
+    "collectionGroup": "theme"
+  },
+  {
+    "colorId": "v3_4e5b80",
+    "name": "Blue Hour",
+    "hex": "#4E5B80",
+    "collectionGroup": "theme"
   }
 ]

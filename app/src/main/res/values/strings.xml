@@ -1,3 +1,32 @@
 <resources>
     <string name="app_name">ColorHunt</string>
+
+    <string name="choose_from_album">앨범에서 사진 선택</string>
+    <string name="capture_target">찾는 색</string>
+    <string name="collection_complete">"✓  수집 완료"</string>
+    <string name="continue_capture">계속 찍기</string>
+    <string name="view_in_collection">도감에서 보기</string>
+    <string name="retry">다시 시도</string>
+    <string name="first_hunt">첫 색 찾으러 가기</string>
+    <string name="make_card">카드 만들기</string>
+    <string name="cards_title">컬러 카드</string>
+    <string name="collection_title">나의 색 도감</string>
+    <string name="basic_colors">기본 컬러</string>
+    <string name="mission_collection">미션 컬렉션</string>
+    <string name="challenges_title">테마 챌린지</string>
+    <string name="recent_finds">최근 발견</string>
+    <string name="collection_score">%1$s · %2$d점</string>
+    <string name="collection_total">전체 수집</string>
+    <string name="collection_calendar">수집 달력</string>
+    <string name="previous_month">이전 달</string>
+    <string name="next_month">다음 달</string>
+    <string name="calendar_month">%1$d년 %2$d월</string>
+    <string name="calendar_target">그날의 색 · %1$s</string>
+    <string name="calendar_no_target">이날은 지정된 색이 없어요.</string>
+    <string name="calendar_no_hit">이날 목표 색을 수집한 사진이 없어요.</string>
+    <string name="home_day_title">%1$d월 %2$d일의\n수집 기록</string>
+    <string name="home_day_photos">수집한 사진 %1$d장</string>
+    <string name="switch_camera">전면·후면 카메라 전환</string>
+    <string name="daily_unavailable">오늘의 공통 색을 아직 확인하지 못했어요.</string>
+    <string name="choose_collection_color">도감에서 색 고르기</string>
 </resources>
