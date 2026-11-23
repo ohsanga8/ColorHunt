@@ -6,6 +6,8 @@ import com.example.colorhunt.model.ColorItem
 import com.example.colorhunt.model.FindRecord
 import com.example.colorhunt.model.ThemeChallenge
 import com.example.colorhunt.model.UserProfile
+import com.example.colorhunt.model.selectDailyColor
+import com.example.colorhunt.model.streak
 import com.example.colorhunt.util.ImageBase64Helper
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -15,7 +17,6 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.math.abs
 
 data class HomeStats(
     val weeklyCounts: List<Int>,   // 월(0) ~ 일(6) 요일별 수집 횟수
@@ -49,7 +50,8 @@ class ColorRepository(
                     colorId = obj.optString("colorId"),
                     name = obj.optString("name"),
                     hex = obj.optString("hex"),
-                    category = obj.optString("category")
+                    category = obj.optString("category"),
+                    collectionGroup = obj.optString("collectionGroup", "basic")
                 )
                 if (item.colorId.isNotBlank()) {
                     batch.set(colorsCollection.document(item.colorId), item)
@@ -77,7 +79,9 @@ class ColorRepository(
                     title = obj.optString("title"),
                     description = obj.optString("description"),
                     thumbnailUrl = obj.optString("thumbnailUrl"),
-                    targetColorIds = targets
+                    targetColorIds = targets,
+                    subtitle = obj.optString("subtitle"),
+                    active = obj.optBoolean("active", true)
                 )
                 if (theme.themeId.isNotBlank()) {
                     batch.set(themesCollection.document(theme.themeId), theme)
@@ -99,13 +103,7 @@ class ColorRepository(
      * 날짜(YYYY-MM-DD) 기준 오늘의 색 결정적 조회 (모든 유저가 같은 날 같은 색을 봄)
      */
     suspend fun getDailyColor(date: LocalDate = LocalDate.now()): Result<ColorItem?> = runCatching {
-        val colors = colorsCollection.get().await()
-            .toObjects(ColorItem::class.java)
-            .sortedBy { it.colorId }
-        if (colors.isEmpty()) return@runCatching null
-
-        val index = abs(date.toString().hashCode()) % colors.size
-        colors[index]
+        selectDailyColor(getAllColors().getOrThrow(), date)
     }
 
     /**
@@ -183,43 +181,24 @@ class ColorRepository(
     suspend fun getHomeStats(
         uid: String? = auth.currentUser?.uid
     ): Result<HomeStats> = runCatching {
-        val finds = getMyFinds(uid).getOrThrow()
-        if (finds.isEmpty()) {
-            return@runCatching HomeStats(List(7) { 0 }, 0, 0, 0)
-        }
-
-        val zone = ZoneId.systemDefault()
-        val today = LocalDate.now(zone)
-        val monday = today.with(DayOfWeek.MONDAY)
-        val sunday = monday.plusDays(6)
-
-        val weeklyCounts = IntArray(7)
-        val collectedDates = mutableSetOf<LocalDate>()
-
-        finds.forEach { record ->
-            val date = Instant.ofEpochMilli(record.createdAt).atZone(zone).toLocalDate()
-            collectedDates.add(date)
-            if (!date.isBefore(monday) && !date.isAfter(sunday)) {
-                val dayIndex = date.dayOfWeek.value - 1 // 월=0 .. 일=6
-                weeklyCounts[dayIndex]++
-            }
-        }
-
-        // 연속 기록(오늘 또는 어제부터 거슬러 올라가며 카운트)
-        var streak = 0
-        var checkDate = if (collectedDates.contains(today)) today else today.minusDays(1)
-        while (collectedDates.contains(checkDate)) {
-            streak++
-            checkDate = checkDate.minusDays(1)
-        }
-
-        val avgSimilarity = finds.map { it.similarityScore }.average().toInt()
-
-        HomeStats(
-            weeklyCounts = weeklyCounts.toList(),
-            weeklyTotal = weeklyCounts.sum(),
-            streakDays = streak,
-            averageSimilarity = avgSimilarity
-        )
+        calculateHomeStats(getMyFinds(uid).getOrThrow(), LocalDate.now())
     }
+}
+
+internal fun calculateHomeStats(
+    records: List<FindRecord>,
+    today: LocalDate,
+    zone: ZoneId = ZoneId.systemDefault()
+): HomeStats {
+    val monday = today.with(DayOfWeek.MONDAY)
+    val sunday = monday.plusDays(6)
+    val counts = IntArray(7)
+    val collectedDates = mutableSetOf<LocalDate>()
+    for (record in records) {
+        val date = Instant.ofEpochMilli(record.createdAt).atZone(zone).toLocalDate()
+        collectedDates.add(date)
+        if (date in monday..sunday) counts[date.dayOfWeek.value - 1]++
+    }
+    val average = if (records.isEmpty()) 0 else records.map { it.similarityScore }.average().toInt()
+    return HomeStats(counts.toList(), counts.sum(), streak(collectedDates, today), average)
 }

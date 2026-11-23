@@ -1,34 +1,182 @@
 [
   {
-    "themeId": "theme_nature",
-    "title": "자연의 싱그러움",
-    "description": "맑은 하늘과 울창한 숲의 색상을 찾아보세요.",
-    "thumbnailUrl": "thumb_nature",
+    "themeId": "nature",
+    "subtitle": "자연의 색",
+    "title": "Nature Colors",
+    "description": "공원, 화단, 하늘에서 찾아보세요",
     "targetColorIds": [
-      "color_sky_blue",
-      "color_forest_green",
-      "color_sun_yellow"
+      "v3_8ab55a",
+      "v3_b8e0c0",
+      "v3_a8d4f5",
+      "v3_e5cca0",
+      "v3_faf0df",
+      "v3_8c9a6b",
+      "v3_6f9a5c",
+      "v3_8b6e58",
+      "v3_b9b4aa",
+      "v3_c9a6d6"
     ]
   },
   {
-    "themeId": "theme_autumn",
-    "title": "가을의 정취",
-    "description": "따스한 붉은 단풍과 흙내음 가득한 가을 색상 챌린지입니다.",
-    "thumbnailUrl": "thumb_autumn",
+    "themeId": "autumn",
+    "subtitle": "가을의 색",
+    "title": "Autumn Colors",
+    "description": "단풍과 은행잎이 지기 전에",
     "targetColorIds": [
-      "color_red",
-      "color_coral_pink",
-      "color_earth_brown"
+      "v3_f78b3b",
+      "v3_f9be4a",
+      "v3_fdc28c",
+      "v3_d9a886",
+      "v3_d5815f",
+      "v3_e58a4e",
+      "v3_b97a57",
+      "v3_e3b65c",
+      "v3_9c4f55",
+      "v3_e3d3b8"
     ]
   },
   {
-    "themeId": "theme_city",
-    "title": "도시의 모던함",
-    "description": "현대적인 도심의 깊은 보라빛과 차콜 그레이를 수집해 보세요.",
-    "thumbnailUrl": "thumb_city",
+    "themeId": "city",
+    "subtitle": "도시의 색",
+    "title": "City Colors",
+    "description": "유리, 콘크리트, 표지판 사이에서",
     "targetColorIds": [
-      "color_deep_purple",
-      "color_charcoal_gray"
+      "v3_8ea9c4",
+      "v3_6d7f98",
+      "v3_c2cad3",
+      "v3_e4e4e4",
+      "v3_f47b2a",
+      "v3_a9644f",
+      "v3_eac45b",
+      "v3_8d959e",
+      "v3_55595e",
+      "v3_d97fa0"
+    ]
+  },
+  {
+    "themeId": "ocean",
+    "subtitle": "바다의 색",
+    "title": "Ocean Colors",
+    "description": "해변, 수족관, 파란 간판에서",
+    "targetColorIds": [
+      "v3_4a6c8a",
+      "v3_7fa3bf",
+      "v3_8cc3c0",
+      "v3_cfe6e1",
+      "v3_e6d6b8",
+      "v3_e99a8b",
+      "v3_5f8070",
+      "v3_efd3cc",
+      "v3_5d7f9e",
+      "v3_a79583"
+    ]
+  },
+  {
+    "themeId": "cafe",
+    "subtitle": "카페의 색",
+    "title": "Cafe Colors",
+    "description": "커피, 디저트, 머그잔 사이에서",
+    "targetColorIds": [
+      "v3_6b4e44",
+      "v3_c9a98a",
+      "v3_a9b98a",
+      "v3_ebc3c6",
+      "v3_f3eadb",
+      "v3_8a6553",
+      "v3_c98e55",
+      "v3_8e8a92",
+      "v3_e2bb7e",
+      "v3_7c7fa8"
+    ]
+  },
+  {
+    "themeId": "spring",
+    "subtitle": "봄꽃의 색",
+    "title": "Spring Blossom",
+    "description": "벚꽃, 진달래, 개나리를 따라",
+    "targetColorIds": [
+      "v3_f2cfd3",
+      "v3_d88aa0",
+      "v3_edd27a",
+      "v3_b5cf8e",
+      "v3_cfc2e0",
+      "v3_d96a6a",
+      "v3_f2bfa8",
+      "v3_c8dc9e",
+      "v3_9e8cc4",
+      "v3_f5e6b8"
+    ]
+  },
+  {
+    "themeId": "winter",
+    "subtitle": "겨울의 색",
+    "title": "Winter Colors",
+    "description": "눈, 장갑, 따뜻한 음료 사이에서",
+    "targetColorIds": [
+      "v3_f1f3f5",
+      "v3_c6d6e3",
+      "v3_5e7a6e",
+      "v3_b85c5c",
+      "v3_8a6a58",
+      "v3_a9c3d3",
+      "v3_a7a39d",
+      "v3_c47f4e",
+      "v3_a84b4b",
+      "v3_e9e2c8"
+    ]
+  },
+  {
+    "themeId": "rain",
+    "subtitle": "비 오는 날의 색",
+    "title": "Rainy Day",
+    "description": "우산, 젖은 거리, 흐린 창가에서",
+    "targetColorIds": [
+      "v3_a9b1b8",
+      "v3_3f4e6b",
+      "v3_8fa9bf",
+      "v3_5a5f63",
+      "v3_e8cf6a",
+      "v3_7d858d",
+      "v3_6e8c6a",
+      "v3_c5ced6",
+      "v3_c56a5a",
+      "v3_dde3e6"
+    ]
+  },
+  {
+    "themeId": "night",
+    "subtitle": "밤의 색",
+    "title": "Night City",
+    "description": "간판, 가로등, 야경 속에서",
+    "targetColorIds": [
+      "v3_3a4258",
+      "v3_d98ba8",
+      "v3_e8c57e",
+      "v3_5d77b0",
+      "v3_8fcfb4",
+      "v3_e6e2cc",
+      "v3_9a7fc6",
+      "v3_c9605f",
+      "v3_2e323c",
+      "v3_6a9bc9"
+    ]
+  },
+  {
+    "themeId": "sunset",
+    "subtitle": "노을의 색",
+    "title": "Sunset Colors",
+    "description": "해 질 녘 하늘과 창가에서",
+    "targetColorIds": [
+      "v3_e9b97a",
+      "v3_e59a86",
+      "v3_d7a3b3",
+      "v3_b7a9cf",
+      "v3_6e7596",
+      "v3_f2be94",
+      "v3_d9a08f",
+      "v3_8f6e8f",
+      "v3_f0d49a",
+      "v3_4e5b80"
     ]
   }
 ]
