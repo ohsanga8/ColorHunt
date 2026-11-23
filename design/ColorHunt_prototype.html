@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ColorHunt V3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<style>
+/* ===== Diary Grid tokens ===== */
+:root{
+  --backdrop:#F6F6F7; --paper:#F6F6F7; --print:#FFFFFF; --ink:#141414; --muted:#6E6E73;
+  --rule:#E5E5E8; --grid:#EDEDF0; --lime:#D7DDE4; --on-lime:#141414; --lime-deep:#4F6E1C; --marigold:#E9A93A;
+  --tape:rgba(200,200,206,.55); --danger:#B8402B;
+  --shadow-print:0 0 0 1px var(--rule);
+  --shadow-note:0 0 0 1px var(--rule);
+  --hand:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  --sans:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --backdrop:#111113; --paper:#111113; --print:#1E1E21; --ink:#F2F2F3; --muted:#A1A1A6;
+    --rule:#2C2C30; --grid:#1B1B1E; --lime-deep:#AED46E; --tape:rgba(120,120,128,.45); --danger:#F0907E;
+    --shadow-print:0 0 0 1px var(--rule); --shadow-note:0 0 0 1px var(--rule);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --backdrop:#111113; --paper:#111113; --print:#1E1E21; --ink:#F2F2F3; --muted:#A1A1A6;
+  --rule:#2C2C30; --grid:#1B1B1E; --lime-deep:#AED46E; --tape:rgba(120,120,128,.45); --danger:#F0907E;
+  --shadow-print:0 0 0 1px var(--rule); --shadow-note:0 0 0 1px var(--rule);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:24px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+img{max-width:100%;display:block}
+
+/* ===== the diary sheet ===== */
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:24px 24px 136px;position:relative;
+  background:var(--paper)}
+.meta{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font:700 12px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 32px}
+.meta span:last-child{text-align:right}
+.title{font:700 24px/32px var(--hand);margin:0 0 6px;letter-spacing:-.01em;padding-right:52px}
+/* cute display face for titles, colour names and big numbers; body stays IBM Plex */
+:root{--cute:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif}
+.sub,.hint,.note,.cal-ft{line-height:20px!important}
+.title{font:700 24px/32px var(--cute);letter-spacing:-.01em}
+.sub{font-size:12px;line-height:18px;color:var(--muted);margin:2px 0 16px}
+.hand{font:500 16px/26px var(--hand)}
+.label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:48px 0 12px}
+.label u{font:700 13px/18px var(--sans);letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+.label small{font:500 14px/18px var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
+.chip-lime{display:inline-block;background:var(--lime);color:var(--on-lime);border-radius:2px;padding:0 6px;font:700 11px/18px var(--sans);letter-spacing:.06em;margin-left:6px;vertical-align:1px}
+
+/* ===== collage pieces ===== */
+.print{background:var(--print);padding:6px;box-shadow:var(--shadow-print)}
+.taped{position:relative}
+.taped::before{content:"";position:absolute;left:50%;top:-12px;width:84px;height:24px;margin-left:-42px;background:var(--tape);transform:rotate(var(--tt,-6deg));z-index:2;
+  clip-path:polygon(0 0,5% 12%,0 25%,5% 37%,0 50%,5% 62%,0 75%,5% 87%,0 100%,100% 100%,95% 87%,100% 75%,95% 62%,100% 50%,95% 37%,100% 25%,95% 12%,100% 0)}
+.postit{background:var(--lime);color:var(--on-lime);box-shadow:var(--shadow-note);padding:12px;font:400 17px/22px var(--hand)}
+.postit ul{list-style:none;margin:6px 0 0;padding:0}
+.postit li::before{content:"- "}
+.postit li.done{text-decoration:line-through;opacity:.7}
+.mark{position:relative;display:inline-block}
+
+.gridpaper{margin:0 -24px;padding:22px 24px 24px;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px;background-position:-1px -1px}
+
+/* ===== numbers & bars ===== */
+.count{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}
+.count b{font:700 36px/40px var(--hand)}
+.count span{font:700 12px/16px var(--sans);letter-spacing:.06em;color:var(--muted)}
+.bar{height:12px;background:var(--rule);border-radius:999px;overflow:hidden;position:relative;flex:none}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:999px;transition:width .4s ease}
+.line{display:flex;justify-content:space-between;margin-top:10px;font-size:15px}
+.line b{font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ===== buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:4px;font:700 15px var(--sans);white-space:nowrap;
+  background:var(--ink);color:var(--paper);transition:transform .12s ease}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.lime{background:var(--lime);color:var(--on-lime);box-shadow:inset 0 0 0 1.5px var(--on-lime)}
+.btn.ghost.danger{color:var(--danger);box-shadow:inset 0 0 0 1.5px var(--danger)}
+.btn.danger.on{background:var(--danger);color:var(--paper)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.icon{width:42px;padding:0;flex:none}
+.btn svg{width:22px;height:22px;flex:none}
+.row{display:flex;gap:8px;align-items:center}
+.row .btn:not(.icon){flex:1;min-width:0}
+.row .btn.x2{flex:2}
+.row .btn.sm{padding:0 8px;font-size:14px}
+.huntwrap .vs,.huntwrap .verdict,.huntwrap .row{width:var(--fw)}
+.center{display:flex;justify-content:center}
+.link{font-size:13px;font-weight:700;color:var(--muted);padding:8px;text-decoration:underline;text-underline-offset:3px}
+
+/* ===== home ===== */
+.today{display:flex;justify-content:center;padding:28px 0 8px}
+.today .tp{width:min(78%,320px);padding:10px 10px 16px;transform:rotate(-2deg)}
+.today .tp .big{aspect-ratio:1;background:var(--c)}
+.today .tp .cap{font:700 22px/28px var(--cute);margin:10px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today .tp .hx{font-size:12px;line-height:18px;color:var(--muted);margin:0 2px}
+.today .postit{position:absolute;right:0;top:96px;width:44%;max-width:180px;min-height:150px;transform:rotate(7deg)}
+.cta{margin-top:24px}
+.stack{display:flex;padding:8px 0 6px 6px}
+.stack .find{width:118px;flex:none;margin-left:-30px;padding:6px 6px 8px;text-align:left;transform:rotate(var(--r))}
+.stack .find:first-child{margin-left:0}
+.stack .find img{width:100%;aspect-ratio:1;object-fit:cover}
+.stack .find span{display:block;font:500 12px/18px var(--hand);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{font:500 14px/22px var(--hand);color:var(--muted);padding:8px 0}
+
+/* ===== collection: paint-chip prints ===== */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+.grid.g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 5px}
+.sw{text-align:left;display:block}
+.sw .pp{background:var(--print);padding:5px 5px 0;box-shadow:var(--shadow-print);transform:rotate(var(--r,0deg));position:relative}
+.sw .pp.taped::before{width:38px;height:13px;margin-left:-19px;top:-7px}
+.sw .blk{aspect-ratio:1/1;background:var(--c);position:relative;overflow:hidden}
+.sw .blk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sw .blk .dot{position:absolute;right:4px;bottom:4px;width:13px;height:13px;background:var(--c);box-shadow:0 0 0 2px var(--print)}
+.sw span{display:block;font:500 10.5px/14px var(--hand);padding:4px 1px 5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw span small{display:block;font:400 8.5px/12px var(--sans);color:var(--muted);letter-spacing:0}
+.grid.g5 .sw span{font-size:9.5px;line-height:13px;padding:3px 0 4px}
+.grid.g5 .sw span small{font-size:8px;line-height:11px}
+.grid.g5 .sw .pp{padding:3px 3px 0}
+
+/* ===== hunt ===== */
+.target{display:flex;align-items:center;gap:12px;margin-top:20px}
+.target .sq{width:48px;height:48px;flex:none;background:var(--c);box-shadow:0 0 0 4px var(--print),var(--shadow-print);transform:rotate(-3deg);margin:4px}
+.target div{flex:1;line-height:1.2}
+.target small{display:block;font-size:12px;color:var(--muted)}
+.target b{font:700 19px/26px var(--hand)}
+.drop{margin-top:24px}
+.drop .hand{margin:0 0 20px}
+.drop .row{max-width:360px}
+.stage{width:var(--fw);flex:1;min-height:120px;display:flex;align-items:center;justify-content:center;margin:6px auto 0}
+.stage .frame{padding:6px;transform:rotate(-1.5deg)}
+.stage canvas{display:block;max-width:100%}
+.stage .in{position:relative}
+.reticle{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:8px;margin:14px 0 8px}
+.vs figure{margin:0;width:auto;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 4px}
+.vs figure i{display:block;width:34px;height:34px;flex:none;background:var(--c)}
+.vs figure figcaption{font:600 12px/15px var(--hand);min-width:0;white-space:nowrap}
+.vs figure small{display:block;font-size:10px;line-height:13px;color:var(--muted);font-family:var(--sans);letter-spacing:-.01em}
+.vs figure:nth-child(1){transform:rotate(-1.5deg)} .vs figure:nth-child(2){transform:rotate(1.5deg)}
+.donut{position:relative;width:58px;height:58px;flex:none;margin-left:4px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:5}
+.donut .tr{stroke:var(--rule)}
+.donut .pr{stroke:var(--muted);stroke-linecap:round}
+.donut.ok .pr{stroke:var(--ink)}
+.donut b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 19px/1 var(--sans);letter-spacing:-.02em}
+.donut b small{font:700 9px var(--sans);margin:5px 0 0 1px;opacity:.6}
+.vs figure{min-width:0}
+.score-card{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--print);border-radius:4px;padding:6px 12px 6px 10px;box-shadow:var(--shadow-print)}
+.score-card.ok{background:var(--lime);color:var(--on-lime)}
+.score-card b{font:700 30px/34px var(--sans);letter-spacing:-.02em}
+.score-card span{font:700 12px/14px var(--sans)}
+.score-card small{display:block;font:500 10px/13px var(--sans);opacity:.7}
+.verdict{margin:4px 0 10px;font-size:14px;line-height:20px}
+
+/* ===== cards ===== */
+.picker{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 14px;scrollbar-width:none}
+.picker::-webkit-scrollbar{display:none}
+.pick{flex:0 0 60px;background:var(--print);padding:4px;box-shadow:var(--shadow-print);opacity:.55}
+.pick img{width:100%;aspect-ratio:1;object-fit:cover}
+.pick[aria-pressed="true"]{opacity:1;outline:2px solid var(--ink);outline-offset:3px}
+.segs{display:flex;gap:8px;margin-bottom:16px}
+.seg{flex:1;min-width:0;display:flex;border-radius:4px;box-shadow:inset 0 0 0 1px var(--ink);padding:3px;background:var(--print)}
+.seg button{flex:1;height:34px;border-radius:2px;font:700 13px var(--sans);color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.field{width:100%;height:40px;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:0 2px;margin:0 0 28px;font:400 15px/24px var(--hand);border-radius:0}
+.field::placeholder{color:var(--muted)}
+.preview-wrap{display:flex;justify-content:center;margin:0 0 24px}
+.preview{width:calc(100% - 64px);max-width:300px;height:auto;padding:6px;background:var(--print);box-shadow:var(--shadow-print);transform:rotate(-1.5deg)}
+.note{font-size:12px;line-height:18px;color:var(--muted);text-align:center;margin-top:12px}
+
+/* ===== bottom sheet ===== */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(20,22,24,.5);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+.sheet{width:100%;max-width:480px;background:var(--paper);border-radius:24px 24px 0 0;padding:10px 24px calc(24px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;animation:up .26s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--rule);margin:0 auto 6px}
+.sheet .target{margin-top:12px}
+.sheet .car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -24px 0;padding:8px 24px 14px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding:0 24px}
+.sheet .car::-webkit-scrollbar{display:none}
+.sheet .car .slide{flex:0 0 100%;scroll-snap-align:center;background:var(--print);padding:6px;box-shadow:var(--shadow-print)}
+.sheet .car img{width:100%;height:min(46vh,360px);object-fit:cover}
+.sheet .dots{display:flex;justify-content:center;gap:6px;height:16px;align-items:center}
+.sheet .dots button{width:6px;height:6px;border-radius:3px;background:var(--rule);transition:width .2s,background-color .2s}
+.sheet .dots button.on{width:18px;background:var(--ink)}
+.sheet .info{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--muted)}
+.sheet .info i{width:14px;height:14px;background:var(--c);box-shadow:0 0 0 2px var(--print),0 0 0 3px var(--rule)}
+.sheet .info b{margin-left:auto;font:700 20px/24px var(--hand);color:var(--ink)}
+.sheet .hand{margin:18px 0 18px}
+.sheet .row{margin-top:18px}
+
+/* ===== nav ===== */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs::after{content:"";position:absolute;inset:0;background:var(--paper);border-top:1px solid var(--rule);max-width:480px;margin:0 auto;z-index:-1}
+.tabs .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:66px;padding:0 6px;pointer-events:auto}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;line-height:14px;font-weight:500;color:var(--muted);padding-bottom:9px}
+.tabs button[aria-current="page"]{color:var(--ink);font-weight:700}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs .fab{position:relative;top:-16px;padding:0}
+.tabs .fab i{width:58px;height:58px;display:grid;place-items:center;background:var(--c);border:5px solid var(--print);box-shadow:var(--shadow-print);transition:background-color .5s}
+.tabs .fab svg{width:24px;height:24px;stroke-width:2}
+
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);
+  padding:10px 16px;border-radius:4px;font-size:14px;transition:.25s;z-index:70;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* ===== v2: polaroid camera, books, challenge cards, viewfinder ===== */
+.today .tp .big{display:grid;place-items:center}
+.shot{width:96px;height:96px;display:grid;place-items:center;color:rgba(255,255,255,.62);transition:transform .12s,color .2s}
+.shot:hover{color:rgba(255,255,255,.85)}
+.shot:active{transform:scale(.94)}
+.shot svg{width:64px;height:64px}
+.ccards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ccard{background:var(--print);box-shadow:var(--shadow-print);border-radius:4px;padding:8px 10px 12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ccard[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ink),var(--shadow-print)}
+.ccard[aria-pressed="false"]{opacity:.72}
+.ccard .mini{display:flex;height:20px;gap:2px}
+.ccard .mini i{flex:1;background:var(--c)}
+.ccard small{font:700 11px/14px var(--sans);letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+.ccard b{font:700 24px/28px var(--hand)}
+.ccard b span{font:700 11px var(--sans);color:var(--muted);margin-left:3px}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
+.sw .dd{font:700 10px/16px var(--sans);letter-spacing:.06em;color:var(--muted);padding:0 1px 3px}
+.sw.missed .pp{opacity:.5}
+.ch{background:var(--print);box-shadow:var(--shadow-print);border-radius:4px;margin-bottom:16px}
+.ch .hd{display:block;width:100%;text-align:left;padding:14px 14px 12px}
+.ch .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ch.open .chev{transform:rotate(180deg)}
+.ch h3{font:700 18px/26px var(--cute);margin:0}
+.ch .ttl small{display:block;font-size:12px;line-height:16px;color:var(--muted)}
+.ch .strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:10px 0 14px}
+.ch .strip i{aspect-ratio:1;height:auto;background:var(--c);opacity:.28;position:relative}
+.ch .strip i.got{opacity:1}
+.ch .strip i.got::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:700 11px/1 var(--sans);color:#1E1E1E;background:none;text-shadow:0 0 3px rgba(255,255,255,.9)}
+.ch .prog{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.ch .prog em,.bk-stat em{font:700 13px var(--sans);font-style:normal;color:var(--muted)}
+.ch .prog b{font:700 26px/30px var(--cute);white-space:nowrap}
+.ch .prog b span{font:700 14px var(--sans);color:var(--muted)}
+.ch .cheer{font:500 14px/22px var(--hand);margin:10px 0 0}
+.ch .body{padding:0 14px 18px;border-top:1px dashed var(--rule)}
+.ch .body .sub{margin:12px 0 14px}
+.finder{padding:6px;width:var(--fw);margin:0 auto}
+.huntwrap{--fw:min(100%,400px);min-height:calc(100vh - 160px);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.app.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:14px 12px 0;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.app.fit #view,.app.fit .view{flex:1;min-height:0;display:flex;flex-direction:column}
+.app.fit .huntwrap{--fw:min(100%,460px,calc((100dvh - 214px - env(safe-area-inset-bottom,0px)) * .75));flex:1;min-height:0;justify-content:flex-start;padding-top:4px}
+.vf video.mirror{transform:scaleX(-1)}
+.camctl{width:var(--fw);display:flex;flex-direction:column;align-items:center;margin-top:12px}
+.shutter{position:absolute;left:50%;bottom:14px;margin-left:-31px;width:62px;height:62px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 4px #fff;display:grid;place-items:center;transition:transform .12s;z-index:2}
+.shutter:active{transform:scale(.93)}
+.shutter i{width:46px;height:46px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.camrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.album,.flip{width:48px;height:48px;flex:none;border-radius:50%;background:var(--print);box-shadow:var(--shadow-print);display:grid;place-items:center;overflow:hidden;color:var(--ink)}
+.album{border:2px solid var(--print)}
+.album img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.album svg,.flip svg{width:24px;height:24px}
+.tchip{display:flex;align-items:center;gap:8px;background:var(--print);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:var(--shadow-print);min-width:0}
+.tchip i{width:30px;height:30px;border-radius:50%;flex:none}
+.tchip span{font:700 14px/16px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tchip small{display:block;font:500 10px/13px var(--sans);color:var(--muted)}
+.vf{position:relative;aspect-ratio:3/4;background:#1E1E1E;overflow:hidden}
+.vf video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
+.vf.on video{opacity:1}
+.vf .aim{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:border-color .2s,transform .2s}
+.vf .aim.hit{border-color:#fff;border-width:5px;box-shadow:0 0 0 3px rgba(0,0,0,.28);transform:scale(1.1)}
+.live{width:var(--fw);margin:0 auto 6px;display:flex;align-items:center;gap:10px;background:var(--print);border-radius:12px;box-shadow:var(--shadow-print);padding:8px 12px;font-size:13px;line-height:18px}
+.live i{width:22px;height:22px;flex:none;border-radius:6px;background:var(--rule);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.live b{font:700 18px/22px var(--sans);min-width:30px;text-align:right}
+.live .bar{flex:1;height:10px}
+.vf .msg{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;color:#F2F2F3;padding:24px;font:500 13px/21px var(--hand);word-break:keep-all}
+.vf:not(.on) .aim{display:none}
+.vf .msg[hidden]{display:none}
+.stamp{position:absolute;left:50%;bottom:14px;display:flex;align-items:center;gap:8px;background:#141414;color:#fff;border-radius:999px;padding:10px 18px 10px 14px;font:700 15px/20px var(--sans);transform:translateX(-50%);animation:pop .45s cubic-bezier(.2,1.5,.4,1) both;white-space:nowrap}
+.stamp svg{width:18px;height:18px;color:#fff}
+@keyframes pop{from{transform:translateX(-50%) translateY(12px) scale(.6);opacity:0}}
+.stage .frame.saved .in::after{content:"";position:absolute;inset:0;background:#fff;pointer-events:none;animation:flash .7s ease-out forwards}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.caprow{margin-top:4px}
+.caprow .field{flex:1;min-width:0;margin:0;height:44px}
+.row.caprow .btn{flex:none}
+/* ===== v3: collection books ===== */
+.pin{position:absolute;top:-6px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 30%,#ff9b8f 0 18%,#e5392c 45%,#a8180f 100%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.sw .pp.got{background:var(--c);color:var(--t)}
+.sw .pp.got span small{color:inherit;opacity:.75}
+.sw .pp.got .blk{box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.book{background:var(--print);border-radius:16px;box-shadow:var(--shadow-print);margin-top:18px}
+.bk-hd{display:block;width:100%;text-align:left;padding:18px 18px 20px;border-radius:16px}
+.bk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.bk-top small{font:700 10px/14px var(--sans);letter-spacing:.12em;color:var(--muted)}
+.bk-top h2{font:700 21px/28px var(--cute);margin:2px 0 0;letter-spacing:-.01em}
+.bk-top p{font-size:12px;line-height:18px;color:var(--muted);margin:0}
+.chev{width:34px;height:34px;flex:none;border-radius:50%;background:var(--paper);display:grid;place-items:center;transition:transform .3s}
+.book.open .chev{transform:rotate(180deg);transition:none}
+.bk-gap{height:18px}
+.bk-pile{position:relative;height:130px;margin:14px 0 12px}
+.bk-pile .pl{background:var(--print)}
+.bk-pile .pl img,.bk-pile .pl em{background:var(--c)}
+.pl{position:absolute;top:10px;left:50%;width:82px;margin-left:-41px;background:var(--c);padding:5px 5px 16px;box-shadow:var(--shadow-print);
+  transform:translateX(var(--x)) translateY(var(--y,0px)) rotate(var(--r));transition:transform .45s cubic-bezier(.2,.9,.25,1.2)}
+.pl img,.pl em{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.pl.empty{background:var(--print)}
+.pl.empty em{background:var(--c)}
+@media (hover:hover){.bk-hd:hover .pl{transform:translateX(calc(var(--x) * 1.15)) translateY(calc(var(--y,0px) - 4px)) rotate(calc(var(--r) * 1.3))}}
+.bk-stat{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.bk-stat b{font:700 26px/30px var(--cute)}
+.bk-stat b span{font:500 13px var(--sans);color:var(--muted);white-space:nowrap}
+.book{isolation:isolate}
+.bk-body{padding:0 14px 20px;border-top:1px solid var(--rule)}
+.bk-body .label{margin:16px 0 6px}
+.bk-body .gridpaper{margin:0 -14px;padding:10px 10px 12px}
+.cal{margin:18px -6px 0}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-hd div{text-align:center;line-height:1.1}
+.cal-hd small{display:block;font-size:12px;color:var(--muted)}
+.cal-hd b{font:700 24px/30px var(--cute)}
+.cal-hd button{width:38px;height:38px;border-radius:50%;background:var(--paper);font-size:22px;line-height:1}
+.cal-wk,.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-wk span{font:700 11px/20px var(--sans);text-align:center;color:var(--muted)}
+.cal-days .d{position:relative;height:72px;border-top:1px solid var(--rule);text-align:center;padding-top:5px}
+.cal-days .d .n{font:500 12px/22px var(--sans);display:inline-block;width:22px;height:22px;text-align:center}
+.cal-days .d.today .n{background:#E5392C;color:#fff;border-radius:50%;font-weight:700}
+.cal-days .pol{position:absolute;left:50%;top:22px;width:50px;margin-left:-25px;background:var(--c);padding:3px 3px 9px;box-shadow:var(--shadow-print);transform:rotate(var(--r));z-index:2;transition:transform .2s}
+.cal-days .pol:hover{transform:rotate(0) scale(1.15);z-index:4}
+.cal-days .pol img{width:100%;aspect-ratio:1;object-fit:cover}
+.cal-days .pol .pin{width:9px;height:9px;margin-left:-4.5px;top:-4px}
+.cal-days .todo{position:absolute;left:50%;top:32px;width:30px;height:30px;margin-left:-15px;border-radius:3px;
+  background:linear-gradient(90deg,var(--c) 50%,transparent 0) 0 0/4px .75px repeat-x,linear-gradient(90deg,var(--c) 50%,transparent 0) 0 100%/4px .75px repeat-x,
+             linear-gradient(var(--c) 50%,transparent 0) 0 0/.75px 4px repeat-y,linear-gradient(var(--c) 50%,transparent 0) 100% 0/.75px 4px repeat-y}
+.cal-days .miss{position:absolute;left:50%;top:40px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);opacity:.55}
+.cal-ft{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
+/* ===== profile & settings ===== */
+.me{position:absolute;top:22px;right:24px;width:40px;height:40px;border-radius:50%;background:var(--print);box-shadow:var(--shadow-print);display:grid;place-items:center;color:var(--ink);z-index:3}
+.me svg{width:22px;height:22px}
+.me[hidden]{display:none}
+.pf-top{display:flex;align-items:center;gap:8px;margin-left:-8px}
+.pf-top .title{margin:0}
+.back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.back svg{width:22px;height:22px}
+.pf-card{display:flex;align-items:center;gap:16px;margin-top:22px;background:var(--print);border-radius:16px;box-shadow:var(--shadow-print);padding:18px}
+.pf-av{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 4px var(--print),0 0 0 5px var(--rule)}
+.pf-av svg{width:34px;height:34px}
+.pf-id{min-width:0;flex:1}
+.pf-name{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font:700 20px/28px var(--cute);padding:0;border-radius:0}
+.pf-name:focus{outline:none;border-bottom-color:var(--ink)}
+.pf-id small{display:block;font-size:12px;line-height:18px;color:var(--muted)}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 14px}
+.pf-stats div{background:var(--print);border-radius:12px;box-shadow:var(--shadow-print);padding:12px 6px;text-align:center}
+.pf-stats b{display:block;font:700 20px/26px var(--sans)}
+.pf-stats span{font-size:11px;color:var(--muted)}
+.btn.wide{width:100%}
+.set{background:var(--print);border-radius:16px;box-shadow:var(--shadow-print);padding:6px 16px 4px}
+.set h3{font:700 13px/18px var(--sans);color:var(--muted);margin:16px 0 8px}
+.fonts{display:grid;gap:6px}
+.font{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:10px;background:var(--paper)}
+.font span{flex:1;min-width:0}
+.font b{display:block;font-size:15px;line-height:22px;font-weight:700}
+.font small{display:block;font-size:13px;line-height:20px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font i{width:20px;height:20px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rule)}
+.font[aria-checked="true"]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.font[aria-checked="true"] i{box-shadow:inset 0 0 0 6px var(--ink)}
+.set .seg{margin:0}
+.set-row{display:flex;justify-content:space-between;font-size:14px;padding:16px 0 12px;margin-top:14px;border-top:1px solid var(--rule)}
+.set-row span:last-child{color:var(--muted)}
+/* ===== auth ===== */
+.tabs[hidden]{display:none}
+.auth{padding-bottom:24px}
+.auth.welcome{min-height:calc(100vh - 160px);display:flex;flex-direction:column}
+.auth-hero{position:relative;height:210px;margin:6px 0 18px}
+.auth-hero .pl{width:120px;margin-left:-60px;top:16px;padding:7px 7px 24px;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.auth-hero .pl{background:var(--print);box-shadow:var(--shadow-print)}
+.auth-hero .pl em{background:var(--c)}
+.auth-title{font:700 30px/40px var(--cute);letter-spacing:-.02em;margin:0 0 10px}
+.auth-lead{font-size:14px;line-height:22px;margin:0 0 28px}
+.auth-btns{display:grid;gap:10px;margin-top:auto}
+.gmark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--sans);box-shadow:inset 0 0 0 1.5px currentColor}
+.auth-alt{text-align:center;font-size:13px;color:var(--muted);margin:18px 0 0}
+.auth-alt .link{padding:4px;color:var(--ink)}
+.skip{display:block;margin:6px auto 0;font-size:13px;color:var(--muted);padding:10px;text-decoration:underline;text-underline-offset:3px}
+.fld{display:block;margin-bottom:14px}
+.fld > span{display:block;font:700 12px/18px var(--sans);letter-spacing:.02em;margin-bottom:6px}
+.fld-in{display:flex;align-items:center;background:var(--print);border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--rule);transition:box-shadow .15s}
+.fld-in:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fld-in input{flex:1;min-width:0;height:46px;border:0;background:transparent;padding:0 14px;font:400 15px var(--sans);outline:none}
+.fld-in input::placeholder{color:var(--muted);opacity:.7}
+.eye{width:44px;height:46px;display:grid;place-items:center;color:var(--muted)}
+.eye svg{width:20px;height:20px}
+.eye.on{color:var(--ink)}
+.hint{display:block;min-height:16px;font-size:11px;line-height:16px;color:var(--muted);margin-top:5px}
+.hint.bad{color:var(--danger)}
+.agree{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:20px;margin:6px 0 20px;cursor:pointer}
+.agree input{position:absolute;opacity:0;width:1px;height:1px}
+.agree i{width:20px;height:20px;flex:none;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--rule);background:var(--print);display:grid;place-items:center}
+.agree input:checked + i{background:var(--ink);box-shadow:none}
+.agree input:checked + i::after{content:"";width:9px;height:5px;border:2px solid var(--paper);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.agree input:focus-visible + i{outline:2px solid var(--ink);outline-offset:2px}
+.agree em{font-style:normal;color:var(--muted)}
+.forgot{text-align:right;margin:-4px 0 18px}
+.forgot .link{font-size:12px}
+/* soft light streaks across today's polaroid, like glare on a photo */
+.today .tp .big{position:relative;overflow:hidden;clip-path:inset(0);isolation:isolate}
+.today .tp .big::before{content:"";position:absolute;inset:-25%;pointer-events:none;
+  background:linear-gradient(128deg,transparent 33%,rgba(255,255,255,.42) 33%,rgba(255,255,255,.42) 47%,transparent 47%),
+             linear-gradient(128deg,transparent 53%,rgba(255,255,255,.24) 53%,rgba(255,255,255,.24) 60%,transparent 60%)}
+.today .tp .big .shot{position:absolute;inset:0;width:auto;height:auto;z-index:1}
+.today .tp .big .shot svg{display:none}
+.view.anim{animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+
+/* ================= V3 · photo-first + colour gradient ================= */
+:root{--paper:#F4F4F7;--backdrop:#F4F4F7;--print:#FFFFFF;--ink:#111114;--muted:#6E6E78;--rule:#E4E4EA;--tint:#C9C8F7;--tint2:#E2E1FA;--tint3:#F1F0FC;--accent:#3F46D6}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --paper:#121214;--backdrop:#121214;--print:#1E1E22;--ink:#F2F2F5;--muted:#9C9CA6;--rule:#2C2C32 } }
+:root[data-theme="dark"]{ --paper:#121214;--backdrop:#121214;--print:#1E1E22;--ink:#F2F2F5;--muted:#9C9CA6;--rule:#2C2C32 }
+body{background:linear-gradient(180deg,var(--tint) 0,var(--tint2) 420px,var(--tint3) 760px,var(--paper) 1100px) no-repeat,var(--paper);transition:background .4s}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body{background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 35%,#121214) 0,#121214 640px) no-repeat,#121214} }
+:root[data-theme="dark"] body{background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 35%,#121214) 0,#121214 640px) no-repeat,#121214}
+.app{background:none;padding-top:20px}
+.title{font:700 34px/38px var(--cute);letter-spacing:-.045em;margin:6px 0 10px}
+.sub{color:var(--muted)}
+.label u{font:600 17px/24px var(--sans);text-transform:none;letter-spacing:-.02em}
+.taped::before,.pin{display:none!important}
+/* streak banner */
+.streak{display:flex;align-items:center;gap:12px;padding-right:56px;min-height:44px}
+.bolt{width:34px;height:26px;color:var(--ink);opacity:.75;flex:none}
+.bolt svg{width:100%;height:100%}
+.streak b{display:block;font:600 15px/20px var(--sans);letter-spacing:-.02em}
+.streak small{display:block;font-size:13px;line-height:18px;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+/* headline */
+.hero-h{font:700 clamp(38px,11.5vw,52px)/1.0 var(--sans);letter-spacing:-.055em;margin:30px 0 26px;text-wrap:balance;word-break:keep-all}
+/* photo shelf */
+.shelf-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px}
+.shelf-h b{font:600 17px/24px var(--sans);letter-spacing:-.02em}
+.shelf-h span{font-size:14px;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.shelf{position:relative;margin:0 calc(-1 * max(20px,env(safe-area-inset-right,0px))) 0 0}
+.shelf-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px max(20px,env(safe-area-inset-right,0px)) 4px 0;scrollbar-width:none}
+.shelf-row::-webkit-scrollbar{display:none}
+.cv{flex:0 0 min(78%,300px);aspect-ratio:16/10;border-radius:16px;overflow:hidden;position:relative;background:var(--print);text-align:left;scroll-snap-align:start}
+.cv img{width:100%;height:100%;object-fit:cover}
+.cv-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.45));color:#fff}
+.cv-cap i{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+.cv-cap b{font:600 15px/20px var(--sans);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cv-cap small{margin-left:auto;font-size:12px;opacity:.85}
+.cv.today{background:var(--c);padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.cv.today .cv-k{position:absolute;left:16px;top:14px;font:700 10px/12px var(--sans);letter-spacing:.14em;opacity:.8}
+.cv.today b{font:700 26px/30px var(--sans);letter-spacing:-.04em;word-break:keep-all}
+.cv.today small{font-size:12px;opacity:.8}
+.hsheet{margin-top:28px!important}
+/* collection tabs with counts */
+.ctabs{display:flex;gap:22px;margin:30px 0 14px;overflow-x:auto;scrollbar-width:none}
+.ctabs button{display:flex;align-items:center;gap:6px;font:500 18px/24px var(--sans);letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 55%,transparent);white-space:nowrap}
+.ctabs button.on{color:var(--ink);font-weight:600}
+.ctabs em{font:500 12px/1 var(--sans);font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:rgba(255,255,255,.55);color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.ctabs button.on em{background:rgba(255,255,255,.85);color:var(--accent)}
+/* white sheet */
+.hsheet{margin:0 calc(-1 * max(20px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(20px,env(safe-area-inset-left,0px)));padding:20px max(20px,env(safe-area-inset-right,0px)) 30px max(20px,env(safe-area-inset-left,0px));background:var(--print);border-radius:28px 28px 0 0;min-height:340px}
+.chips{display:flex;gap:8px;margin-bottom:16px}
+.chip{height:34px;padding:0 14px;border-radius:999px;background:var(--paper);font:500 14px var(--sans);color:var(--muted)}
+.chip.on{background:var(--ink);color:var(--print)}
+.hs-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.hs-txt{display:flex;flex-direction:column;min-width:0}
+.hs-txt h2{font:600 20px/26px var(--sans);letter-spacing:-.03em;margin:0}
+.hs-txt p{font:500 20px/26px var(--sans);letter-spacing:-.03em;color:var(--muted);margin:2px 0 0;word-break:keep-all}
+.hs-num{margin-top:auto;display:flex;align-items:flex-start;gap:4px}
+.hs-num b{font:600 clamp(64px,19vw,88px)/.9 var(--sans);letter-spacing:-.06em}
+.hs-num sup{font:500 14px/1 var(--sans);color:var(--muted);margin-top:6px}
+.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hs-grid button,.hs-grid .ph{aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--c)}
+.hs-grid .ph{opacity:.35}
+.hs-grid img{width:100%;height:100%;object-fit:cover}
+/* other screens: rounded photo tiles, white sheets, no frames */
+.book,.ch,.pf-card,.set,.pf-stats div{border-radius:24px;box-shadow:none;background:var(--print)}
+.chev{background:var(--paper)}
+.sw .pp{transform:none;border-radius:10px;padding:0;box-shadow:none;background:transparent;overflow:visible}
+.sw .blk{border-radius:10px;overflow:hidden}
+.sw span{padding:6px 2px 4px}
+.gridpaper,.bk-body .gridpaper{background:none}
+.bar{height:6px;background:var(--rule);border:0}
+.bar i{background:var(--ink)}
+.btn{border-radius:14px}
+.seg{border-radius:14px;box-shadow:none;background:var(--paper)}
+.seg button{border-radius:10px}
+.me{box-shadow:none;background:rgba(255,255,255,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sheet .car .slide{background:none;padding:0;box-shadow:none}
+.sheet .car img{border-radius:18px}
+.sheet{border-radius:28px 28px 0 0}
+.pick{border-radius:10px;overflow:hidden;padding:0;box-shadow:none}
+.preview{transform:none;box-shadow:none;padding:0;border-radius:16px}
+.cal-days .pol{background:none;padding:0;box-shadow:none;transform:none;border-radius:8px;overflow:hidden;width:40px;margin-left:-20px}
+.cal-days .pol img{border-radius:8px}
+.stage .frame{transform:none;padding:0;border:0;background:none}
+.stage canvas{border-radius:18px}
+.finder{padding:0;border:0;background:none;box-shadow:none}
+.vf{border-radius:22px}
+.live,.tchip,.album,.flip{box-shadow:none}
+.vs figure{transform:none!important;box-shadow:none;border-radius:14px}
+.tabs::after{background:var(--print);border-top:1px solid var(--rule)}
+.tabs .fab i{border-radius:18px;border-width:4px}
+.auth-hero .pl{border-radius:14px;padding:0;overflow:hidden;box-shadow:none}
+.auth-hero .pl em{border-radius:0}
+
+/* ================= V3 · soft mesh + glass (wellness-app concept) ================= */
+body{background:linear-gradient(180deg, var(--tint) 0, var(--tint3) 460px, var(--paper) 1000px) no-repeat, var(--paper)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body{background:linear-gradient(180deg, color-mix(in srgb,var(--tint) 30%,#121214) 0, #121214 640px) no-repeat,#121214} }
+:root[data-theme="dark"] body{background:linear-gradient(180deg, color-mix(in srgb,var(--tint) 30%,#121214) 0, #121214 640px) no-repeat,#121214}
+:root{--glass:rgba(255,255,255,.46);--glass-b:rgba(255,255,255,.7)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--glass:rgba(40,40,46,.55);--glass-b:rgba(255,255,255,.08)} }
+:root[data-theme="dark"]{--glass:rgba(40,40,46,.55);--glass-b:rgba(255,255,255,.08)}
+.app{padding-bottom:120px}
+.title{font:700 34px/38px var(--cute);letter-spacing:-.045em}
+.hh{font:700 clamp(34px,10vw,44px)/1.04 var(--sans);letter-spacing:-.05em;margin:14px 64px 22px 0;word-break:keep-all}
+.me{width:48px;height:48px;background:#fff;color:#111;top:24px}
+.me svg{width:22px;height:22px}
+/* date strip */
+.days{display:flex;gap:6px;margin:0 calc(-1 * max(20px,env(safe-area-inset-right,0px))) 22px 0;overflow-x:auto;scrollbar-width:none;padding:2px max(20px,env(safe-area-inset-right,0px)) 2px 0}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;min-width:50px;height:58px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:var(--ink)}
+.day b{font:500 17px/20px var(--sans)}
+.day span{font-size:11px;line-height:14px;color:var(--muted)}
+.day i{position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;opacity:.45}
+.day i.ok{opacity:1;box-shadow:0 0 0 2px #fff}
+.day.on{min-width:96px;background:#111;color:#fff}
+.day.on span{color:rgba(255,255,255,.7)}
+.day.none{opacity:.5}
+.day[disabled]{cursor:default}
+/* timeline (selected day) */
+.tl{display:block;margin-bottom:12px}.tl .mission{width:100%}
+.tl-t{display:flex;flex-direction:column;align-items:flex-start;padding-top:6px;border-right:2px solid #111;font-size:11px;line-height:14px;color:var(--muted)}
+.tl-t b{font:700 11px/14px var(--sans);color:var(--ink);letter-spacing:.04em}
+.mission{display:flex;flex-direction:column;text-align:left;min-height:210px;padding:16px;border-radius:22px;background:var(--cl)}
+.mission small{font-size:12px;opacity:.7}
+.mission h2{font:700 28px/32px var(--sans);letter-spacing:-.04em;margin:6px 0 0;word-break:keep-all}
+.ms-foot,.ev-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:18px}
+.ms-foot img,.ev-foot img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
+.ms-foot .sw{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.ms-foot > span:not(.arrow),.ev-foot > span:not(.arrow){display:flex;flex-direction:column;min-width:0;flex:1}
+.ms-foot b,.ev-foot b{font:600 14px/18px var(--sans)}
+.ms-foot em,.ev-foot em{font-style:normal;font-size:12px;line-height:16px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arrow{width:40px;height:40px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;flex:none}
+.arrow svg{width:18px;height:18px}
+/* glass cards */
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:22px;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.act{padding:14px 16px 12px;margin-bottom:10px}
+.g-h{display:flex;justify-content:space-between;align-items:flex-start}
+.g-k{display:flex;align-items:center;gap:6px;font:500 13px/18px var(--sans)}
+.g-k i{width:12px;height:12px;border-radius:4px}
+.g-h b,.tile b{font:600 30px/34px var(--sans);letter-spacing:-.04em}
+.g-h b small,.tile b small{font-size:13px;font-weight:500;margin-left:3px;color:var(--muted);letter-spacing:0}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:130px;margin-top:10px}
+.b{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:6px}
+.b i{border-radius:12px;background:repeating-linear-gradient(135deg,rgba(17,17,17,.28) 0 1px,transparent 1px 5px),rgba(255,255,255,.35);box-shadow:inset 0 0 0 1px rgba(17,17,17,.12)}
+.b.now i{background:#111;box-shadow:none}
+.b span{font-size:11px;line-height:14px;text-align:center;color:var(--muted)}
+.b.now span{color:var(--ink);font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px}
+.tile{padding:14px 16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.tile.wide{grid-column:1 / -1;min-height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.tile.wide b{margin-left:auto}
+.minis{display:flex;gap:4px;flex-basis:100%}
+.minis i{flex:1;height:22px;border-radius:6px}
+/* folder tabs + timeline list */
+.folder{display:flex;align-items:flex-end;gap:2px}
+.folder span{padding:10px 16px;border-radius:18px 18px 0 0;font:600 14px/18px var(--sans);color:var(--muted);background:rgba(255,255,255,.45)}
+.folder span.on{background:var(--print);color:var(--ink)}
+.tl-list{background:var(--print);border-radius:0 22px 22px 22px;padding:16px 14px 6px}
+.tl-row{display:grid;grid-template-columns:44px 1fr;gap:10px;margin-bottom:10px}
+.tl-row .tl-t{border-right:2px solid var(--rule)}
+.ev{display:flex;flex-direction:column;text-align:left;padding:14px;border-radius:18px;background:var(--paper)}
+.ev.first{background:var(--cl)}
+.ev small{font-size:11px;opacity:.7}
+.ev h3{font:700 20px/24px var(--sans);letter-spacing:-.03em;margin:4px 0 0}
+.ev-foot{padding-top:14px}
+/* other screens: glass panels on the mesh */
+.book,.ch,.pf-card,.set,.pf-stats div{background:var(--glass);border:1px solid var(--glass-b);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-radius:22px}
+.book .bk-body,.ch .body{border-top-color:rgba(17,17,17,.08)}
+/* floating black pill nav */
+.tabs{left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:0;pointer-events:auto}
+.tabs::after{display:none}
+.tabs .in{max-width:440px;height:62px;background:#111;border-radius:31px;align-items:center;padding:0 10px;grid-template-columns:repeat(5,1fr)}
+.tabs button,.tabs .fab{position:relative;top:0;height:48px;display:grid;place-items:center;color:rgba(255,255,255,.55);padding:0;font-size:0}
+.tabs svg{width:22px;height:22px}
+.tabs button[aria-current="page"]{color:#fff}
+.tabs button[aria-current="page"]::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#fff}
+.tabs .fab i{position:absolute;top:8px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;border:0;box-shadow:0 0 0 2px #111}
+/* unified translucent "mood" controls */
+.btn,.btn.ghost{background:rgba(255,255,255,.72);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);border-radius:999px;font-weight:600}
+.btn:not(.ghost){background:rgba(255,255,255,.92);font-weight:700}
+.btn.icon{width:46px}
+#sheet .row .btn{height:46px}
+.btn.danger{color:var(--danger)}
+.btn.danger.on{background:var(--danger);color:#fff}
+.seg{background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);border-radius:999px}
+.seg button{border-radius:999px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:rgba(255,255,255,.95);color:var(--ink)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app"><button class="me" id="me" data-act="profile" aria-label="프로필"></button><div id="view"></div></main>
+<nav class="tabs" aria-label="메뉴"><div class="in" id="tabs"></div></nav>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<input type="file" id="gallery" accept="image/*" hidden>
+<div id="sheet"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===================== data ===================== */
+const COLORS = [
+ ["Tomato","#E5533D"],["Cherry","#B5223B"],["Coral","#F08A6E"],["Blush","#F4C3C2"],["Rose","#D9677F"],["Brick","#A4483A"],
+ ["Salmon","#F2967F"],["Mauve","#B48A97"],["Tangerine","#F47B2A"],["Apricot","#F9B47F"],["Rust","#B5562A"],["Peach","#FBD3B0"],
+ ["Lemon","#F5D63D"],["Mustard","#D4A82A"],["Butter","#F8E7A1"],["Saffron","#F2A93B"],["Honey","#E8B04B"],["Lime","#B9D86A"],
+ ["Leaf","#6FA84B"],["Moss","#6B7A3A"],["Mint","#A9DFC1"],["Olive","#8A8B4A"],["Forest","#2E5E3E"],["Sage","#A7B89A"],
+ ["Pine","#2F6B5A"],["Teal","#2A8C88"],["Aqua","#5CC6D0"],["Sky Blue","#8CCBF1"],["Ice","#D6EAF5"],["Ocean","#2D6FA8"],
+ ["Denim","#4F6E96"],["Cobalt","#2E4FB8"],["Steel","#7F95AE"],["Navy","#24345C"],["Ink","#1F2A36"],["Fog","#CFD5DB"],
+ ["Lavender","#B9A6DC"],["Lilac","#D7C2E6"],["Violet","#7A55B5"],["Plum","#6E3B6E"],["Chalk","#F2F0EA"],["Cream","#F6EAD2"],
+ ["Sand","#E2CFA6"],["Caramel","#C08A4E"],["Cocoa","#6B4632"],["Stone","#8E8A82"],["Concrete","#B9BBB7"],["Charcoal","#3E4044"]
+].map(([name,hex])=>({name,hex}));
+
+const THEMES = [
+ {id:"nature",title:"Nature Colors",kr:"자연의 색",desc:"공원, 화단, 하늘에서 찾아보세요",
+  colors:[["Leaf Green","#8AB55A"],["Spring Mint","#B8E0C0"],["Clear Sky","#A8D4F5"],["Dry Grass","#E5CCA0"],["Petal White","#FAF0DF"],["Moss Stone","#8C9A6B"],["Fern","#6F9A5C"],["Bark","#8B6E58"],["Pebble","#B9B4AA"],["Wildflower","#C9A6D6"]]},
+ {id:"autumn",title:"Autumn Colors",kr:"가을의 색",desc:"단풍과 은행잎이 지기 전에",
+  colors:[["Persimmon","#F78B3B"],["Ginkgo","#F9BE4A"],["Apricot Glow","#FDC28C"],["Chestnut Latte","#D9A886"],["Maple","#D5815F"],["Pumpkin","#E58A4E"],["Cinnamon","#B97A57"],["Harvest Gold","#E3B65C"],["Burgundy Leaf","#9C4F55"],["Oat","#E3D3B8"]]},
+ {id:"city",title:"City Colors",kr:"도시의 색",desc:"유리, 콘크리트, 표지판 사이에서",
+  colors:[["Glass Blue","#8EA9C4"],["Slate","#6D7F98"],["Concrete Gray","#C2CAD3"],["Fog White","#E4E4E4"],["Signal Orange","#F47B2A"],["Brick Wall","#A9644F"],["Taxi Yellow","#EAC45B"],["Steel","#8D959E"],["Asphalt","#55595E"],["Neon Sign","#D97FA0"]]},
+ {id:"ocean",title:"Ocean Colors",kr:"바다의 색",desc:"해변, 수족관, 파란 간판에서",
+  colors:[["Deep Sea","#4A6C8A"],["Wave","#7FA3BF"],["Lagoon","#8CC3C0"],["Sea Foam","#CFE6E1"],["Sand Beach","#E6D6B8"],["Coral Reef","#E99A8B"],["Seaweed","#5F8070"],["Shell Pink","#EFD3CC"],["Harbor Blue","#5D7F9E"],["Driftwood","#A79583"]]},
+ {id:"cafe",title:"Cafe Colors",kr:"카페의 색",desc:"커피, 디저트, 머그잔 사이에서",
+  colors:[["Espresso","#6B4E44"],["Latte","#C9A98A"],["Matcha","#A9B98A"],["Strawberry Milk","#EBC3C6"],["Cream Cheese","#F3EADB"],["Mocha","#8A6553"],["Caramel Drizzle","#C98E55"],["Earl Grey","#8E8A92"],["Croissant","#E2BB7E"],["Blueberry Muffin","#7C7FA8"]]},
+ {id:"spring",title:"Spring Blossom",kr:"봄꽃의 색",desc:"벚꽃, 진달래, 개나리를 따라",
+  colors:[["Cherry Blossom","#F2CFD3"],["Azalea","#D88AA0"],["Forsythia","#EDD27A"],["New Leaf","#B5CF8E"],["Lilac Mist","#CFC2E0"],["Tulip Red","#D96A6A"],["Peach Blossom","#F2BFA8"],["Sprout","#C8DC9E"],["Violet","#9E8CC4"],["Butter Cream","#F5E6B8"]]},
+ {id:"winter",title:"Winter Colors",kr:"겨울의 색",desc:"눈, 장갑, 따뜻한 음료 사이에서",
+  colors:[["Snow","#F1F3F5"],["Frost Blue","#C6D6E3"],["Pine Needle","#5E7A6E"],["Mitten Red","#B85C5C"],["Cocoa Brown","#8A6A58"],["Ice Lake","#A9C3D3"],["Wool Gray","#A7A39D"],["Hot Cider","#C47F4E"],["Holly Berry","#A84B4B"],["Starlight","#E9E2C8"]]},
+ {id:"rain",title:"Rainy Day",kr:"비 오는 날의 색",desc:"우산, 젖은 거리, 흐린 창가에서",
+  colors:[["Rain Gray","#A9B1B8"],["Umbrella Navy","#3F4E6B"],["Puddle Blue","#8FA9BF"],["Wet Asphalt","#5A5F63"],["Raincoat Yellow","#E8CF6A"],["Storm Cloud","#7D858D"],["Wet Leaf","#6E8C6A"],["Drizzle","#C5CED6"],["Rubber Boot","#C56A5A"],["Window Mist","#DDE3E6"]]},
+ {id:"night",title:"Night City",kr:"밤의 색",desc:"간판, 가로등, 야경 속에서",
+  colors:[["Midnight","#3A4258"],["Neon Rose","#D98BA8"],["Street Lamp","#E8C57E"],["Night Blue","#5D77B0"],["Mint Glow","#8FCFB4"],["Moonlight","#E6E2CC"],["Neon Purple","#9A7FC6"],["Taillight","#C9605F"],["Shadow","#2E323C"],["Billboard Blue","#6A9BC9"]]},
+ {id:"sunset",title:"Sunset Colors",kr:"노을의 색",desc:"해 질 녘 하늘과 창가에서",
+  colors:[["Golden Hour","#E9B97A"],["Coral Sky","#E59A86"],["Dusk Pink","#D7A3B3"],["Lavender Haze","#B7A9CF"],["Twilight","#6E7596"],["Apricot Sky","#F2BE94"],["Rose Gold","#D9A08F"],["Plum Dusk","#8F6E8F"],["Afterglow","#F0D49A"],["Blue Hour","#4E5B80"]]}
+].map(t=>({...t,colors:t.colors.map(([name,hex])=>({name,hex}))}));
+
+// everything collectible: base colors + theme colors (a hex shared by both counts once)
+const ALL = [...COLORS, ...THEMES.flatMap(t=>t.colors)].filter((c,i,a)=>a.findIndex(x=>x.hex===c.hex)===i);
+const PASS = 80;
+const KEY = "colorhunt.v1";
+
+/* ===================== color science ===================== */
+const hexToRgb = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbToHex = rgb => "#"+rgb.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("").toUpperCase();
+function rgbToLab([r,g,b]){
+  const lin = v => (v/=255) <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4;
+  [r,g,b] = [lin(r),lin(g),lin(b)];
+  const x=(r*.4124+g*.3576+b*.1805)/.95047, y=r*.2126+g*.7152+b*.0722, z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f = t => t > 216/24389 ? Math.cbrt(t) : (24389/27*t+16)/116;
+  const [fx,fy,fz] = [f(x),f(y),f(z)];
+  return [116*fy-16, 500*(fx-fy), 200*(fy-fz)];
+}
+const deltaE = (a,b) => { const [p,q]=[rgbToLab(hexToRgb(a)),rgbToLab(hexToRgb(b))]; return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]); };
+const scoreOf = dE => Math.max(0, Math.min(100, Math.round(100 - dE*1.6)));
+const onColor = hex => rgbToLab(hexToRgb(hex))[0] > 62 ? "#1E1E1E" : "#FFFFFF";
+
+/* ===================== state ===================== */
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.finds) return s; }catch(e){}
+  return {target:COLORS[27], finds:[]};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch(e){ toast("저장 공간이 가득 찼어요. 오래된 기록을 정리해 주세요"); return false; }
+}
+let S = load();
+let view = (location.hash||"").slice(1) || "home";
+let hunt = {cv:null, pt:null, found:null};
+let card = {id:null, tpl:"overlay", show:"found", caption:""};
+let sheet = null;
+
+const findFor = hex => S.finds.slice().reverse().find(f=>f.targetHex===hex);
+const foundCount = list => list.filter(c=>findFor(c.hex)).length;
+
+/* ===================== ui helpers ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2200); }
+const pad2 = n => String(n).padStart(2,"0");
+const dstr = (t=Date.now()) => { const d=new Date(t); return `${d.getFullYear()}. ${pad2(d.getMonth()+1)}. ${pad2(d.getDate())}`; };
+const TILT = [-2,1.5,-1,2,-1.5,1,2,-2];               // gentle, alternating sign
+const tilt = i => TILT[i % TILT.length] + "deg";
+const head = () => "";
+const bar = (n,total) => `<div class="bar" role="img" aria-label="${n} / ${total}"><i style="width:${total?n/total*100:0}%"></i></div>`;
+const count = (n,total,unit,mark) => `<div class="count"><b>${mark?`<span class="mark">${n}</span>`:n}</b><span>/ ${total} ${unit}</span></div>`;
+
+const ICON = {
+ home:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+ collection:'<rect x="3" y="4" width="7" height="16" rx="1.5"/><path d="M13 6.5l5.5-2 3 14-5.5 2z"/>',
+ hunt:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ challenges:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+ cards:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 15h14"/>'
+};
+const SVG = {
+ download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 13v7h14v-7"/></svg>'
+};
+const NAV = [["home","홈"],["collection","도감"],["hunt","헌트"],["challenges","챌린지"],["cards","카드"]];
+
+function renderTabs(){
+  const hx=S.target.hex;
+  $("#tabs").innerHTML = NAV.map(([id,label])=> `<button data-nav="${id}" class="${id==="hunt"?"fab":""}" ${view===id?'aria-current="page"':""} aria-label="${label}"><svg viewBox="0 0 24 24">${ICON[id]}</svg>${id==="hunt"?`<i style="background:${hx}"></i>`:""}</button>`).join("");
+}
+
+/* ===================== views ===================== */
+// Today's color: picked at random once per day (from colors not yet found), kept until the date changes.
+const keyOf = t => { const d=new Date(t); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+const todayKey = () => keyOf(Date.now());
+function logToday(){
+  S.dailyLog = (S.dailyLog||[]).filter(d=>d.date!==todayKey());
+  S.dailyLog.push({date:todayKey(), name:S.daily.name, hex:S.daily.hex, ts:Date.now()});
+}
+function rollDaily(exceptHex){
+  const left=ALL.filter(c=>!findFor(c.hex)&&c.hex!==exceptHex), pool=left.length?left:ALL;
+  const c=pool[Math.floor(Math.random()*pool.length)];
+  S.daily={date:todayKey(), name:c.name, hex:c.hex};
+  S.target={name:c.name, hex:c.hex}; hunt={cv:null,pt:null,found:null}; // camera button + hunt follow today's color
+  logToday(); save();
+}
+function ensureDaily(){
+  if(!S.daily || S.daily.date!==todayKey()) rollDaily();
+  else if(!(S.dailyLog||[]).some(d=>d.date===todayKey())){ logToday(); save(); }
+  return S.daily;
+}
+const dayFind = d => S.finds.slice().reverse().find(f=>f.targetHex===d.hex && keyOf(f.at)===d.date);
+const dailyDays = () => (S.dailyLog||[]).slice().sort((a,b)=>b.ts-a.ts);
+function streak(){
+  const found = new Set(dailyDays().filter(dayFind).map(d=>d.date));
+  let i = found.has(todayKey()) ? 0 : 1, n = 0;
+  while(found.has(keyOf(Date.now()-i*864e5))){ n++; i++; }
+  return n;
+}
+const MISSION = THEMES.flatMap(t=>t.colors);
+
+// the three collection books, shared by Home and the Collection tabs
+function books(){
+  const days=dailyDays(), dn=days.filter(dayFind).length;
+  return [
+    {id:"all", name:"모든 컬렉션", n:foundCount(ALL), total:ALL.length, unit:"/ "+ALL.length, mini:ALL.filter(c=>findFor(c.hex)).slice(-6).map(c=>c.hex)},
+    {id:"daily", name:"일일 컬렉션", n:dn, total:Math.max(days.length,1), unit:"일", mini:days.slice(0,6).map(d=>d.hex)},
+    {id:"mission", name:"미션 컬렉션", n:foundCount(MISSION), total:MISSION.length, unit:"/ "+MISSION.length, mini:THEMES.map(t=>t.colors[0].hex).concat(THEMES.map(t=>t.colors[1].hex))}
+  ];
+}
+function bookCards(act, current){
+  return `<div class="ccards">${books().map(b=>`
+    <button class="ccard" data-act="${act}" data-v="${b.id}" ${current?`aria-pressed="${current===b.id}"`:""}>
+      <div class="mini">${(b.mini.length?b.mini:["#E4E1DA"]).map(h=>`<i style="--c:${h}"></i>`).join("")}</div>
+      <small>${b.name}</small>
+      <b>${b.n}<span>${b.unit}</span></b>
+      ${bar(b.n,b.total)}
+    </button>`).join("")}</div>`;
+}
+
+let homeDay = null;   // selected day key in the date strip (null = today)
+const WK = "일월화수목금토";
+const hm = t => { const d=new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+function Home(){
+  const t = ensureDaily(), now = Date.now(), tk = todayKey();
+  const log = new Map((S.dailyLog||[]).map(d=>[d.date,d]));
+  const sel = homeDay && log.has(homeDay) ? homeDay : tk, e = log.get(sel) || {date:tk,name:t.name,hex:t.hex,ts:now};
+  const ef = dayFind(e), isToday = sel===tk;
+  const days = [6,5,4,3,2,1,0].map(i=>{ const ts=now-i*864e5, k=keyOf(ts), d=new Date(ts), l=log.get(k); return {k,ts,d,l,ok:l&&dayFind(l)}; });
+  const counts = days.map(x=>S.finds.filter(f=>keyOf(f.at)===x.k).length), mx=Math.max(1,...counts);
+  const recent = S.finds.slice().sort((a,b)=>b.at-a.at).slice(0,4);
+  const n = foundCount(ALL), st = streak();
+  const scores = S.finds.slice(-10).map(f=>f.score), avg = scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  const m = new Date();
+  return `
+  <h1 class="hh">${isToday?(ef?"오늘의 색을<br>찾았어요":"오늘의 색을<br>찾아볼까요"):`${new Date(e.ts).getMonth()+1}월 ${new Date(e.ts).getDate()}일의<br>색`}</h1>
+  <div class="days" role="tablist" aria-label="최근 7일">${days.map(x=>`
+    <button role="tab" class="day${x.k===sel?" on":""}${x.l?"":" none"}" data-act="day" data-v="${x.k}" aria-selected="${x.k===sel}" ${x.l?"":"disabled"}>
+      <b>${x.d.getDate()}</b><span>${x.k===tk?"오늘":WK[x.d.getDay()]}</span>${x.l?`<i class="${x.ok?"ok":""}" style="background:${x.l.hex}"></i>`:""}</button>`).join("")}</div>
+  <section class="tl">
+    <button class="mission" style="--c:${e.hex};--cl:${mix(e.hex,.45)};color:${onColor(mix(e.hex,.45))}" data-act="${isToday&&!ef?"today-shot":"pick"}" data-name="${esc(e.name)}" data-hex="${e.hex}">
+      <small>${isToday?"오늘의 색":"그날의 색"} · ${e.hex}</small>
+      <h2>${esc(e.name)}</h2>
+      <span class="ms-foot">${ef?`<img src="${ef.photo}" alt=""><span><b>찾았어요</b><em>닮은 정도 ${ef.score}%</em></span>`:`<i class="sw" style="background:${e.hex}"></i><span><b>${isToday?"아직 못 찾았어요":"놓친 날이에요"}</b><em>${isToday?"주변에서 닮은 색을 찍어 보세요":"지금 찾아도 도감에 모을 수 있어요"}</em></span>`}
+        <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span></span>
+    </button>
+  </section>
+  <section class="glass act">
+    <div class="g-h"><span class="g-k"><i style="background:${t.hex}"></i>이번 주 수집</span><b>${counts.reduce((a,b)=>a+b,0)}<small>장</small></b></div>
+    <div class="bars">${days.map((x,i)=>`<div class="b${x.k===tk?" now":""}"><i style="height:${Math.max(8,Math.round(counts[i]/mx*100))}%"></i><span>${WK[x.d.getDay()]}</span></div>`).join("")}</div>
+  </section>
+  <div class="tiles">
+    <div class="glass tile"><span class="g-k"><i style="background:#F47B2A"></i>연속 기록</span><b>${st}<small>일</small></b></div>
+    <div class="glass tile"><span class="g-k"><i style="background:#8CCBF1"></i>평균 닮은 정도</span><b>${avg}<small>%</small></b></div>
+    <button class="glass tile wide" data-nav="collection"><span class="g-k"><i style="background:#8AB55A"></i>도감</span><b>${n}<small>/ ${ALL.length}색</small></b>
+      <span class="minis">${S.finds.slice().reverse().filter((f,i,a)=>a.findIndex(x=>x.targetHex===f.targetHex)===i).slice(0,6).map(f=>`<i style="background:${f.foundHex}"></i>`).join("")}</span></button>
+  </div>
+  ${recent.length?`
+  <div class="folder"><span class="on">최근 발견 (${Math.min(4,S.finds.length)})</span><span>전체 ${S.finds.length}장</span></div>
+  <section class="tl-list">${recent.map((f,i)=>`
+    <div class="tl-row"><div class="tl-t"><b>${hm(f.at)}</b><span>${pad2(new Date(f.at).getMonth()+1)}.${pad2(new Date(f.at).getDate())}</span></div>
+      <button class="ev${i?"":" first"}" style="--cl:${mix(f.foundHex,.55)}" data-act="pick" data-name="${esc(f.targetName)}" data-hex="${f.targetHex}">
+        <small>${f.foundHex} · ${f.score}%</small><h3>${esc(f.targetName)}</h3>
+        <span class="ev-foot"><img src="${f.photo}" alt=""><span><b>${dstr(f.at)}</b><em>${groupsLabel(f.targetHex)}</em></span><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span></span>
+      </button></div>`).join("")}</section>`:""}`;
+}
+function groupsLabel(hex){ if(COLORS.some(c=>c.hex===hex)) return "기본 컬러"; const th=THEMES.find(t=>t.colors.some(c=>c.hex===hex)); return th?th.kr:"데일리"; }
+
+function swatch(c,i){
+  const f=findFor(c.hex);
+  return `<button class="sw" data-act="pick" data-name="${esc(c.name)}" data-hex="${c.hex}" aria-label="${esc(c.name)}${f?" 수집함":""}">
+    <div class="pp${f?" got":""}" style="--c:${c.hex};--t:${onColor(c.hex)};--r:${tilt(i)}">
+      ${f?`<i class="pin"></i>`:""}
+      <div class="blk">${f?`<img src="${f.photo}" alt="">`:""}</div>
+      <span>${esc(c.name)}<small>${c.hex}</small></span>
+    </div>
+  </button>`;
+}
+
+/* ---------- collection: three big books, folded until tapped ---------- */
+let colTab = "all";
+const openBooks = new Set();
+let calYM = null;   // [year, monthIndex] shown in the daily calendar
+
+// a fanned pile of polaroids for a closed book; pads with empty colour frames
+function pile(found, colors){
+  const seen=new Set(), items=[];
+  for(const f of found.slice().reverse()){ if(!seen.has(f.targetHex)){ seen.add(f.targetHex); items.push({hex:f.targetHex, photo:f.photo}); } if(items.length===5) break; }
+  for(const c of colors){ if(items.length>=5) break; if(!seen.has(c.hex)){ seen.add(c.hex); items.push({hex:c.hex}); } }
+  // a tidy, symmetric fan: even spacing, gentle arc, centre card on top
+  const n=items.length, mid=(n-1)/2;
+  return `<div class="bk-pile" aria-hidden="true">${items.map((it,i)=>{ const d=i-mid; return `
+    <i class="pl${it.photo?"":" empty"}" style="--c:${it.hex};--x:${Math.round(d*40)}px;--y:${Math.round(d*d*3)}px;--r:${(d*4).toFixed(1)}deg;z-index:${10-Math.abs(d)*2|0}"><i class="pin"></i>${it.photo?`<img src="${it.photo}" alt="">`:`<em></em>`}</i>`;}).join("")}</div>`;
+}
+function book(id, no, title, desc, n, total, unit, pileHtml, bodyFn){
+  const open=openBooks.has(id);
+  return `<section class="book${open?" open":""}">
+    <button class="bk-hd" data-act="book" data-v="${id}" aria-expanded="${open}">
+      <div class="bk-top"><div><small>COLLECTION ${no}</small><h2>${title}</h2><p>${desc}</p></div>
+        <span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+      <div class="bk-gap"></div>
+      <div class="bk-stat"><b>${n}<span> ${unit}</span></b><em>${total?Math.round(n/total*100):0}%</em></div>${bar(n,total)}
+    </button>
+    ${open?`<div class="bk-body">${bodyFn()}</div>`:""}
+  </section>`;
+}
+
+function calendar(){
+  const now=new Date();
+  if(!calYM) calYM=[now.getFullYear(), now.getMonth()];
+  const [y,m]=calYM, first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const log=new Map((S.dailyLog||[]).map(d=>[d.date,d]));
+  const cells=[];
+  for(let i=0;i<first;i++) cells.push(`<div class="d"></div>`);
+  for(let d=1; d<=days; d++){
+    const key=`${y}-${m+1}-${d}`, e=log.get(key), f=e&&dayFind(e), today=key===todayKey();
+    const r=[-7,5,-3,8,-5,3][d%6];
+    let inner="";
+    if(f) inner=`<button class="pol" data-act="pick" data-name="${esc(e.name)}" data-hex="${e.hex}" style="--c:${e.hex};--r:${r}deg" aria-label="${m+1}월 ${d}일 ${esc(e.name)}"><i class="pin"></i><img src="${f.photo}" alt=""></button>`;
+    else if(e && today) inner=`<button class="todo" data-act="pick" data-name="${esc(e.name)}" data-hex="${e.hex}" style="--c:${e.hex}" aria-label="오늘의 미션 ${esc(e.name)}"></button>`;
+    else if(e) inner=`<i class="miss" style="--c:${e.hex}" title="놓친 날 · ${esc(e.name)}"></i>`;
+    cells.push(`<div class="d${today?" today":""}"><span class="n">${d}</span>${inner}</div>`);
+  }
+  const monthFound=(S.dailyLog||[]).filter(e=>{ const [yy,mm]=e.date.split("-").map(Number); return yy===y&&mm===m+1&&dayFind(e); }).length;
+  return `<div class="cal">
+    <div class="cal-hd"><button data-act="cal" data-v="-1" aria-label="이전 달">‹</button>
+      <div><small>${y}</small><b>${m+1}월</b></div>
+      <button data-act="cal" data-v="1" aria-label="다음 달">›</button></div>
+    <div class="cal-wk">${"일월화수목금토".split("").map(w=>`<span>${w}</span>`).join("")}</div>
+    <div class="cal-days">${cells.join("")}</div>
+    <p class="cal-ft">이번 달 ${monthFound}장 · ${streak()?`연속 ${streak()}일째`:"오늘부터 시작해 볼까요?"}</p>
+  </div>`;
+}
+
+function Collection(){
+  const days=dailyDays(), dn=days.filter(dayFind).length;
+  const missionFinds=S.finds.filter(f=>MISSION.some(c=>c.hex===f.targetHex));
+  const dailyFinds=days.map(d=>dayFind(d)).filter(Boolean).reverse();
+  return `
+  <h1 class="title">${(()=>{ const n=(S.profile&&S.profile.name||"").trim(); return n&&n!=="게스트"?esc(n)+"의 색 도감":"나의 색 도감"; })()}</h1>
+  
+  ${book("all","01","모든 컬렉션","기본 48색과 테마 색을 한 권에",
+     foundCount(ALL), ALL.length, `/ ${ALL.length} 수집`, pile(S.finds, ALL), ()=>`
+     <div class="label"><u>Basic Colors</u><small>${foundCount(COLORS)} / ${COLORS.length}</small></div>
+     <div class="gridpaper"><div class="grid g5">${COLORS.map(swatch).join("")}</div></div>
+     <div class="label"><u>Theme Colors</u><small>${foundCount(MISSION)} / ${MISSION.length}</small></div>
+     <div class="gridpaper"><div class="grid g5">${MISSION.map(swatch).join("")}</div></div>`)}
+  ${book("daily","02","일일 컬렉션","하루 한 색, 달력에 꽂아 두는 기록",
+     dn, Math.max(days.length,1), `일 수집 · 총 ${days.length}일`, pile(dailyFinds, days.map(d=>({hex:d.hex}))), calendar)}
+  ${book("mission","03","미션 컬렉션","테마 챌린지에서 모은 색",
+     foundCount(MISSION), MISSION.length, `/ ${MISSION.length} 수집`, pile(missionFinds, MISSION), ()=>
+     THEMES.map(th=>`
+     <div class="label"><u>${th.title}</u><small>${th.kr} · ${foundCount(th.colors)} / ${th.colors.length}</small></div>
+     <div class="gridpaper"><div class="grid g5">${th.colors.map(swatch).join("")}</div></div>`).join(""))}`;
+}
+
+let openTheme = null;
+function cheer(n){
+  const T=10, r=T-n;
+  if(n===0) return "";
+  if(n===T) return "완료! 이 테마의 색을 전부 모았어요.";
+  if(r===1) return "딱 하나만 더 찾으면 완료!";
+  if(n>=T/2) return `절반 넘었어요! ${r}개만 더 찾아요.`;
+  return `좋은 출발이에요! ${r}개 남았어요.`;
+}
+function themeCard(th, mark){
+  const n=foundCount(th.colors), open=openTheme===th.id;
+  return `<article class="ch${open?" open":""}">
+    <button class="hd" data-act="theme-toggle" data-v="${th.id}" aria-expanded="${open}">
+      <div class="ttl"><div><h3>${th.title}</h3><small>${th.kr}</small></div><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+      <div class="strip">${th.colors.map(c=>`<i class="${findFor(c.hex)?"got":""}" style="--c:${c.hex}"></i>`).join("")}</div>
+      <div class="prog"><b>${n}<span> / ${th.colors.length}</span></b><em>${Math.round(n/th.colors.length*100)}%</em></div>${bar(n,th.colors.length)}
+      ${cheer(n)?`<p class="cheer">${cheer(n)}</p>`:""}
+    </button>
+    ${open?`<div class="body"><p class="sub">${th.desc}</p><div class="grid g5">${th.colors.map(swatch).join("")}</div></div>`:""}
+  </article>`;
+}
+function Challenges(){
+  const ns = th => foundCount(th.colors);
+  const doing = THEMES.filter(t=>ns(t)>0&&ns(t)<t.colors.length).sort((a,b)=>ns(b)-ns(a));
+  const todo  = THEMES.filter(t=>ns(t)===0);
+  const done  = THEMES.filter(t=>ns(t)===t.colors.length);
+  const group = (label, list, markFirst) => list.length ? `<div class="label"><u>${label}</u><small>${list.length}개</small></div>${list.map((t,i)=>themeCard(t, markFirst&&i===0)).join("")}` : "";
+  return `
+  ${head("Challenges")}
+  <h1 class="title">테마 챌린지</h1>
+  <p class="sub">테마는 목표 색을 정할 뿐, 무엇을 찍을지는 자유예요</p>
+  ${group("진행 중", doing, true)}
+  ${group("진행 전", todo, false)}
+  ${group("완료", done, false)}`;
+}
+
+function Hunt(){
+  const t = S.target;
+  let body;
+  if(!hunt.cv){
+    const last = S.finds[S.finds.length-1];
+    body = `
+    <div class="live"><i id="live-c"></i><span>닮은 정도</span><b id="live-n">–</b><div class="bar"><i id="live-bar" style="width:0"></i></div></div>
+    <div class="finder print">
+      <div class="vf" id="vf" style="--c:${t.hex}">
+        <video id="vid" playsinline muted autoplay></video>
+        <div class="aim" id="aim"></div>
+        <p class="msg" id="vfmsg">카메라를 켜는 중…</p>
+        <button class="shutter" data-act="shutter" aria-label="찍기" style="--c:${t.hex}"><i></i></button>
+      </div>
+    </div>
+    <div class="camctl">
+      <div class="camrow">
+        <button class="album" data-act="gallery" aria-label="앨범에서 선택">${last?`<img src="${last.photo}" alt="">`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>`}</button>
+        <div class="tchip"><i style="background:${t.hex}"></i><span><small>찾는 색</small>${esc(t.name)}</span></div>
+        <button class="flip" data-act="flip" aria-label="전면·후면 카메라 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></button>
+      </div>
+    </div>`;
+  } else {
+    const f = hunt.found, sc = scoreOf(deltaE(t.hex,f)), ok = sc>=PASS, saved = hunt.saved;
+    body = `
+    <div class="stage"><div class="frame print taped${saved?" saved":""}" style="--tt:4deg"><div class="in"><canvas id="cv" aria-label="고른 사진"></canvas><div class="reticle" id="ret"></div>${saved?`<div class="stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>수집 완료</div>`:""}</div></div></div>
+    <div class="vs">
+      <figure class="print" style="--c:${t.hex}"><i></i><figcaption>목표<small>${t.hex}</small></figcaption></figure>
+      <figure class="print" style="--c:${f}"><i></i><figcaption>발견<small>${f}</small></figcaption></figure>
+      <div class="donut${ok?" ok":""}" role="img" aria-label="점수 ${sc}점"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="17"/><circle class="pr" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${sc} 100"${sc?"":" style=\"opacity:0\""}/></svg><b>${sc}<small>점</small></b></div>
+    </div>
+    ${saved ? `
+    <p class="hand verdict">도감에 붙였어요! ${esc(t.name)}의 ${saved}번째 사진이에요.</p>
+    <div class="row">
+      <button class="btn ghost" data-act="again">계속 찍기</button>
+      <button class="btn x2" data-act="view-col">도감에서 보기</button>
+    </div>` : `
+    <p class="hand verdict">${ok?"일치! 도감에 붙일 수 있어요.":"조금 더 닮은 색을 찾아볼까요?"}</p>
+    <div class="row">
+      <button class="btn ghost sm" data-act="again">다시 찍기</button>
+      <button class="btn ghost sm" data-act="gallery">앨범 선택</button>
+      <button class="btn sm x2" data-act="save" ${ok?"":"disabled"}>${findFor(t.hex)?"사진 추가":"사진 수집"}</button>
+    </div>`}`;
+  }
+  return `<div class="huntwrap">${body}</div>`;
+}
+
+/* live viewfinder: the camera runs inside a part of the screen, not full-screen */
+let cam = {stream:null, timer:null, state:"idle", facing:"environment"};
+const tiny = document.createElement("canvas"); tiny.width = tiny.height = 24;
+async function startCam(){
+  if(!$("#vid")) return;
+  if(cam.stream){ attachCam(); return; }
+  if(cam.state==="blocked" || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ camBlocked(); return; }
+  try{
+    cam.state="starting";
+    const st = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cam.facing},width:{ideal:1280},height:{ideal:960}},audio:false});
+    if(view!=="hunt" || hunt.cv){ st.getTracks().forEach(t=>t.stop()); cam.state="idle"; return; }
+    cam.stream=st; cam.state="on"; attachCam();
+  }catch(e){ camBlocked(); }
+}
+function attachCam(){
+  const v=$("#vid"); if(!v) return;
+  v.srcObject=cam.stream; v.classList.toggle("mirror", cam.facing==="user"); v.play().catch(()=>{});
+  const m=$("#vfmsg"); if(m) m.hidden=true;
+  $("#vf").classList.add("on");
+  clearInterval(cam.timer); cam.timer=setInterval(liveScore, 350);
+}
+function camBlocked(){
+  cam.state="blocked";
+  const m=$("#vfmsg"); if(m){ m.hidden=false; m.innerHTML="이 화면에서는 카메라를 바로 띄울 수 없어요.<br>셔터를 누르면 카메라가 열려요."; }
+}
+function stopCam(){
+  clearInterval(cam.timer); cam.timer=null;
+  if(cam.stream){ cam.stream.getTracks().forEach(t=>t.stop()); cam.stream=null; }
+  if(cam.state!=="blocked") cam.state="idle";
+}
+function liveScore(){
+  const v=$("#vid"); if(!v || !v.videoWidth) return;
+  const s=Math.min(v.videoWidth,v.videoHeight)*.2, g=tiny.getContext("2d",{willReadFrequently:true});
+  g.drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,24,24);
+  const d=g.getImageData(0,0,24,24).data; let r=0,gg=0,b=0; const n=d.length/4;
+  for(let i=0;i<d.length;i+=4){ r+=d[i]; gg+=d[i+1]; b+=d[i+2]; }
+  const hex=rgbToHex([r/n,gg/n,b/n]), sc=scoreOf(deltaE(S.target.hex,hex));
+  const N=$("#live-n"), B=$("#live-bar"), A=$("#aim"), C=$("#live-c");
+  if(N) N.textContent=sc; if(B) B.style.width=sc+"%"; if(A) A.classList.toggle("hit",sc>=PASS); if(C) C.style.background=hex;
+}
+function shutter(){
+  const v=$("#vid");
+  if(cam.state!=="on" || !v || !v.videoWidth){ $("#file").click(); return; }
+  // keep the same 3:4 frame the viewfinder shows
+  const vw=v.videoWidth, vh=v.videoHeight, want=3/4;
+  let sw=vw, sh=vh; if(vw/vh>want) sw=vh*want; else sh=vw/want;
+  const c=document.createElement("canvas"); c.width=Math.round(sw); c.height=Math.round(sh);
+  const g=c.getContext("2d");
+  if(cam.facing==="user"){ g.translate(c.width,0); g.scale(-1,1); }   // save the selfie the way it was previewed
+  g.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height);
+  stopCam(); useImage(c);
+}
+
+function Cards(){
+  if(!S.finds.length) return `${head("Cards")}<h1 class="title">컬러 카드</h1>
+    <p class="empty">카드로 만들 사진이 아직 없어요.</p><button class="btn" data-nav="hunt">첫 색 찾으러 가기</button>`;
+  if(!S.finds.some(f=>f.id===card.id)) card.id = S.finds[S.finds.length-1].id;
+  return `
+  ${head("Cards")}
+  <h1 class="title">컬러 카드</h1>
+  <p class="sub">사진을 골라 다이어리 한 장으로 만들어요</p>
+  <div class="picker">${S.finds.slice().reverse().map(f=>`
+    <button class="pick" data-act="card-pick" data-id="${f.id}" aria-pressed="${f.id===card.id}" aria-label="${esc(f.targetName)}"><img src="${f.photo}" alt=""></button>`).join("")}</div>
+  <div class="segs">
+    <div class="seg" role="group" aria-label="템플릿">
+      <button data-act="tpl" data-v="overlay" aria-pressed="${card.tpl==="overlay"}">오버레이</button>
+      <button data-act="tpl" data-v="separate" aria-pressed="${card.tpl==="separate"}">다이어리</button>
+    </div>
+    <div class="seg" role="group" aria-label="표시할 색">
+      <button data-act="show" data-v="found" aria-pressed="${card.show==="found"}">발견한 색</button>
+      <button data-act="show" data-v="target" aria-pressed="${card.show==="target"}">목표 색</button>
+    </div>
+  </div>
+  <div class="preview-wrap"><img class="preview" id="preview" alt="카드 미리보기"></div>
+  <div class="row caprow">
+    <input class="field" id="cap" maxlength="24" placeholder="문구를 입력해 보세요" aria-label="카드 문구" value="${esc(card.caption)}">
+    <button class="btn" data-act="share">${SVG.share}공유하기</button>
+  </div>
+  <p class="note">공유가 지원되지 않으면 카드 이미지를 길게 눌러 저장하세요</p>`;
+}
+
+/* ---------- profile & settings ---------- */
+const FONTS = [
+  {id:"noto",   name:"Noto Sans KR",     fam:"Noto Sans KR",     q:"Noto+Sans+KR:wght@400;500;700"},
+  {id:"plex",   name:"IBM Plex Sans KR", fam:"IBM Plex Sans KR", q:"IBM+Plex+Sans+KR:wght@400;500;700"},
+  {id:"gothic", name:"Gothic A1",        fam:"Gothic A1",        q:"Gothic+A1:wght@400;500;700"},
+  {id:"gowun",  name:"고운돋움",          fam:"Gowun Dodum",      q:"Gowun+Dodum"},
+  {id:"myeong", name:"나눔명조",          fam:"Nanum Myeongjo",   q:"Nanum+Myeongjo:wght@400;700"},
+  {id:"gaegu",  name:"개구 (손글씨)",      fam:"Gaegu",            q:"Gaegu:wght@400;700"},
+  {id:"pen",    name:"나눔손글씨 펜",      fam:"Nanum Pen Script", q:"Nanum+Pen+Script"},
+  {id:"jua",    name:"주아",              fam:"Jua",              q:"Jua"}
+];
+const PREVIEW = "오늘의 색을 찾아요 Aa 123";
+const fontOf = id => FONTS.find(f=>f.id===id) || FONTS[0];
+const curFam = () => `"Noto Sans KR", "Apple SD Gothic Neo", sans-serif`;
+const loaded = new Set(["noto"]);
+function loadFont(f, textOnly){
+  const key = f.id + (textOnly?":preview":"");
+  if(loaded.has(f.id) || loaded.has(key)) return;
+  loaded.add(key);
+  const l=document.createElement("link"); l.rel="stylesheet";
+  l.href=`https://fonts.googleapis.com/css2?family=${f.q}${textOnly?`&text=${encodeURIComponent(PREVIEW+f.name)}`:""}&display=swap`;
+  document.head.appendChild(l);
+}
+function applyFont(){ /* font is fixed to IBM Plex Sans KR */ }
+function applyTheme(){
+  const t=S.theme||"system", d=document.documentElement;
+  if(t==="system") delete d.dataset.theme; else d.dataset.theme=t;
+}
+let prevView = "home";
+const ME_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>';
+
+function Profile(){
+  const name=(S.profile&&S.profile.name)||"게스트", t=S.daily||S.target;
+  return `
+  <div class="pf-top"><button class="back" data-act="back" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h1 class="title">프로필</h1></div>
+  <section class="pf-card">
+    <div class="pf-av" style="background:${t.hex};color:${onColor(t.hex)}">${ME_SVG}</div>
+    <div class="pf-id">
+      <input class="pf-name" id="pfname" value="${esc(name)}" maxlength="12" aria-label="닉네임">
+      <small>${isMember()?`${esc(S.profile.email||"")}${S.profile.provider==="google"?" · Google":""}`:"게스트로 둘러보는 중 · 기록은 이 기기에만 저장돼요"}</small>
+    </div>
+  </section>
+  <div class="pf-stats">
+    <div><b>${foundCount(ALL)}</b><span>모은 색</span></div>
+    <div><b>${S.finds.length}</b><span>사진</span></div>
+    <div><b>${streak()}</b><span>연속 일수</span></div>
+    <div><b>${THEMES.filter(th=>foundCount(th.colors)===th.colors.length).length}</b><span>완료 테마</span></div>
+  </div>
+  ${isMember()?`<button class="btn wide ghost" data-act="logout">로그아웃</button>`:`<button class="btn wide" data-act="signup">회원가입 · 로그인</button>`}
+
+  <section class="set" style="margin-top:24px">
+    <h3>화면 모드</h3>
+    <div class="seg" role="group" aria-label="화면 모드">${[["system","시스템"],["light","라이트"],["dark","다크"]].map(([v,l])=>`
+      <button data-act="theme" data-v="${v}" aria-pressed="${(S.theme||"system")===v}">${l}</button>`).join("")}</div>
+    <div class="set-row"><span>버전</span><span>0.9 · 프로토타입</span></div>
+  </section>`;
+}
+
+/* ---------- sign-up / log-in (prototype: no server, Firebase Auth in the Android app) ---------- */
+let authMode = "welcome";   // welcome | signup | login
+const isMember = () => !!(S.profile && S.profile.member);
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function authHero(){
+  const t=(S.daily||S.target).hex, picks=[t, "#8CCBF1", "#E9B97A"];
+  const R=[-8,4,-2], X=[-70,62,0], Y=[18,10,0];
+  return `<div class="auth-hero" aria-hidden="true">${picks.map((h,i)=>`
+    <i class="pl" style="--c:${h};--x:${X[i]}px;--y:${Y[i]}px;--r:${R[i]}deg;z-index:${i+1}">${i===2?'<i class="pin"></i>':""}<em></em></i>`).join("")}</div>`;
+}
+function field(id,label,type,ph,hint,extra=""){
+  return `<label class="fld" for="${id}"><span>${label}</span>
+    <div class="fld-in"><input id="${id}" type="${type}" placeholder="${ph}" autocomplete="${extra||"off"}" data-auth>${type==="password"?`<button type="button" class="eye" data-act="peek" data-v="${id}" aria-label="비밀번호 보기">${EYE}</button>`:""}</div>
+    <small class="hint" id="${id}-hint">${hint}</small></label>`;
+}
+function Auth(){
+  const back = `<button class="back" data-act="${authMode==="welcome"?"back":"auth-mode"}" data-v="welcome" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>`;
+  if(authMode==="signup") return `
+  <div class="auth">
+    <div class="pf-top">${back}<h1 class="title">이메일로 가입</h1></div>
+    <p class="sub" style="margin:4px 0 22px">${S.finds.length?`지금까지 모은 사진 ${S.finds.length}장은 새 계정으로 그대로 이어져요.`:"가입하면 도감이 기기를 바꿔도 그대로 남아요."}</p>
+    ${field("a-name","닉네임","text","2~12자","도감과 카드에 보이는 이름이에요","nickname")}
+    ${field("a-email","이메일","email","name@example.com","","email")}
+    ${field("a-pw","비밀번호","password","8자 이상","영문, 숫자를 섞어 8자 이상","new-password")}
+    <label class="agree"><input type="checkbox" id="a-agree" data-auth><i></i><span>이용약관과 개인정보 처리방침에 동의해요 <em>(필수)</em></span></label>
+    <button class="btn wide" id="a-go" data-act="auth-submit" disabled>가입하고 시작하기</button>
+    <p class="auth-alt">이미 계정이 있나요? <button class="link" data-act="auth-mode" data-v="login">로그인</button></p>
+  </div>`;
+  if(authMode==="login") return `
+  <div class="auth">
+    <div class="pf-top">${back}<h1 class="title">로그인</h1></div>
+    <p class="sub" style="margin:4px 0 22px">다시 만나서 반가워요. 오늘의 색이 기다리고 있어요.</p>
+    ${field("a-email","이메일","email","name@example.com","","email")}
+    ${field("a-pw","비밀번호","password","비밀번호","","current-password")}
+    <div class="forgot"><button class="link" data-act="auth-forgot">비밀번호를 잊었나요?</button></div>
+    <button class="btn wide" id="a-go" data-act="auth-submit" disabled>로그인</button>
+    <p class="auth-alt">아직 계정이 없나요? <button class="link" data-act="auth-mode" data-v="signup">가입하기</button></p>
+  </div>`;
+  return `
+  <div class="auth welcome">
+    <div class="pf-top">${back}</div>
+    ${authHero()}
+    <h1 class="auth-title">일상의 색을<br>모아 보세요</h1>
+    <p class="sub auth-lead">ColorHunt 계정을 만들면 도감과 사진이 기기를 바꿔도 그대로 남아요.</p>
+    <div class="auth-btns">
+      <button class="btn wide ghost" data-act="auth-google"><span class="gmark" aria-hidden="true">G</span>Google로 계속하기</button>
+      <button class="btn wide" data-act="auth-mode" data-v="signup">이메일로 가입하기</button>
+    </div>
+    <p class="auth-alt">이미 계정이 있나요? <button class="link" data-act="auth-mode" data-v="login">로그인</button></p>
+    <button class="skip" data-act="back">먼저 둘러볼게요</button>
+  </div>`;
+}
+// live validation without re-rendering (keeps the keyboard open)
+function validateAuth(){
+  const v=id=>($("#"+id)||{}).value||"", go=$("#a-go"); if(!go) return false;
+  const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("a-email")), pw=v("a-pw");
+  const setHint=(id,msg,bad)=>{ const h=$("#"+id+"-hint"); if(h){ if(msg!==null) h.textContent=msg; h.classList.toggle("bad",!!bad); } };
+  let ok;
+  if(authMode==="signup"){
+    const name=v("a-name").trim(), nameOk=name.length>=2&&name.length<=12, pwOk=pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw);
+    setHint("a-name", name&&!nameOk?"2~12자로 지어 주세요":"도감과 카드에 보이는 이름이에요", name&&!nameOk);
+    setHint("a-email", v("a-email")&&!email?"이메일 형식을 확인해 주세요":"", v("a-email")&&!email);
+    setHint("a-pw", pw&&!pwOk?"영문과 숫자를 섞어 8자 이상으로":"영문, 숫자를 섞어 8자 이상", pw&&!pwOk);
+    ok = nameOk && email && pwOk && $("#a-agree").checked;
+  } else {
+    setHint("a-email", v("a-email")&&!email?"이메일 형식을 확인해 주세요":"", v("a-email")&&!email);
+    ok = email && pw.length>0;
+  }
+  go.disabled=!ok; return ok;
+}
+function finishAuth(name, email, provider){
+  S.profile={...(S.profile||{}), name:name||(S.profile&&S.profile.name)||"게스트", email, provider, member:true, since:Date.now()};
+  save(); authMode="welcome"; toast(`${S.profile.name}님, 환영해요!`); go("profile");
+}
+
+const VIEWS = {home:Home, collection:Collection, challenges:Challenges, hunt:Hunt, cards:Cards, profile:Profile, auth:Auth};
+
+function Sheet(){
+  const c=sheet, list=sheetList(), f=list[0];
+  return `<div class="scrim" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.name)}">
+    <div class="grab"></div>
+    <div class="target" style="--c:${c.hex}"><i class="sq"></i><div><small>${f?`사진 ${list.length}장 · `:""}${c.hex}</small><b>${esc(c.name)}</b></div></div>
+    ${f?`
+      <div class="car" id="car">${list.map((p,i)=>`<div class="slide"><img src="${p.photo}" alt="${esc(c.name)} 사진 ${i+1}"></div>`).join("")}</div>
+      <div class="dots">${list.length>1?list.map((p,i)=>`<button data-act="dot" data-i="${i}" aria-label="${i+1}번째 사진"></button>`).join(""):""}</div>
+      <div class="info" id="car-info"></div>
+      <div class="row">
+        <button class="btn ghost sm" data-act="to-card">카드 만들기</button>
+        <button class="btn ghost sm" data-act="add-photo">사진 추가</button>
+        <button class="btn icon" data-act="share-photo" aria-label="사진 저장·공유" title="사진 저장·공유">${SVG.download}</button>
+        <button class="btn ghost danger icon" data-act="delete" id="del" aria-label="이 사진 삭제" title="이 사진 삭제">${SVG.trash}</button>
+      </div>`
+    :`
+      <p class="hand">아직 빈 칸이에요.<br>닮은 색을 찾아 붙여볼까요?</p>
+      <div class="row"><button class="btn" data-act="hunt-camera">사진 찍기</button><button class="btn ghost" data-act="hunt-gallery">앨범에서 선택</button></div>`}
+  </div></div>`;
+}
+// newest photo first; sheet.idx is the photo currently shown
+const sheetList = () => S.finds.filter(x=>x.targetHex===sheet.hex).reverse();
+const sheetFind = () => sheetList()[sheet.idx||0];
+const carStep = car => (car.firstElementChild ? car.firstElementChild.offsetWidth : car.clientWidth) + 12;
+function syncSheet(){
+  const f=sheetFind(), info=$("#car-info"); if(!f||!info) return;
+  info.innerHTML=`발견한 색 <i style="--c:${f.foundHex}"></i> ${f.foundHex} · ${dstr(f.at)}<b>${f.score}점</b>`;
+  document.querySelectorAll(".sheet .dots button").forEach((d,i)=>d.classList.toggle("on",i===sheet.idx));
+  const del=$("#del"); if(del){ del.classList.remove("on"); sheet.confirm=false; }
+}
+function renderSheet(){
+  $("#sheet").innerHTML = sheet ? Sheet() : "";
+  const car=$("#car"); if(!car) return;
+  car.scrollLeft = (sheet.idx||0)*carStep(car);
+  syncSheet();
+  car.addEventListener("scroll",()=>{ const i=Math.round(car.scrollLeft/carStep(car)); if(i!==sheet.idx){ sheet.idx=i; syncSheet(); } },{passive:true});
+}
+
+function mix(hex,w){ const c=hexToRgb(hex); return rgbToHex(c.map(v=>v+(255-v)*w)); }
+function applyTint(){ const sd = view==="home" && homeDay && homeDay!==todayKey() ? (S.dailyLog||[]).find(d=>d.date===homeDay) : null; const t=(sd||S.daily||S.target||{hex:"#B8B7F2"}).hex, r=document.documentElement.style;
+  r.setProperty("--tint", mix(t,.55)); r.setProperty("--tint2", mix(t,.82)); r.setProperty("--tint3", mix(t,.93));
+  const [h0,s0,l0]=hsl(t); r.setProperty("--tintB", `hsl(${(h0+38)%360} ${Math.min(80,s0+10)}% 84%)`); r.setProperty("--tintC", `hsl(${(h0+330)%360} ${Math.min(75,s0)}% 88%)`); }
+function hsl(hex){ const [r,g,b]=hexToRgb(hex).map(v=>v/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, l=(mx+mn)/2;
+  let h=0; if(d){ h= mx===r?((g-b)/d)%6 : mx===g?(b-r)/d+2 : (r-g)/d+4; h=(h*60+360)%360; }
+  const sat = d? d/(1-Math.abs(2*l-1)) : 0; return [Math.round(h), Math.round(sat*100), Math.round(l*100)]; }
+function render(){
+  if(!VIEWS[view]) view="home";
+  if(view==="home") ensureDaily();
+  applyTint();
+  $("#view").innerHTML = `<div class="view${animNext?" anim":""}">${VIEWS[view]()}</div>`; animNext=false;
+  $(".app").classList.toggle("fit", view==="hunt");
+  const me=$("#me"); me.hidden = view==="hunt" || view==="profile" || view==="auth"; me.innerHTML=ME_SVG;
+  $(".tabs").hidden = view==="auth";
+  renderTabs();
+  renderSheet();
+  if(view==="hunt" && hunt.cv) paintStage();
+  if(view==="hunt" && !hunt.cv) startCam(); else stopCam();
+  if(view==="cards" && S.finds.length) drawCard();
+  const ds=$(".days"), on=$(".day.on"); if(ds&&on) ds.scrollLeft = on.offsetLeft - ds.clientWidth + on.offsetWidth + 20;
+}
+let animNext=true;
+function go(v){ view=v; animNext=true; try{history.replaceState(null,"","#"+v)}catch(e){} render(); window.scrollTo(0,0); }
+
+/* ===================== hunt logic ===================== */
+function paintStage(){
+  const cv=$("#cv"); cv.width=hunt.cv.width; cv.height=hunt.cv.height;
+  cv.getContext("2d").drawImage(hunt.cv,0,0);
+  fitStage();
+  placeReticle();
+  requestAnimationFrame(()=>{ const a=$("#arc"); if(a) a.style.strokeDashoffset=a.dataset.to; });
+}
+function fitStage(){
+  const box=$(".stage"), cv=$("#cv"); if(!box||!cv||!hunt.cv) return;
+  const aw=box.clientWidth-20, ah=box.clientHeight-24, k=Math.min(aw/hunt.cv.width, ah/hunt.cv.height);
+  cv.style.width=Math.max(60,Math.floor(hunt.cv.width*k))+"px"; cv.style.height=Math.max(60,Math.floor(hunt.cv.height*k))+"px";
+}
+window.addEventListener("resize",()=>{ if(view==="hunt"&&hunt.cv) fitStage(); });
+function placeReticle(){
+  const ret=$("#ret"); ret.style.left=(hunt.pt[0]/hunt.cv.width*100)+"%"; ret.style.top=(hunt.pt[1]/hunt.cv.height*100)+"%";
+}
+// Scan the whole photo: average each small region, convert to CIELAB, keep the one with the smallest ΔE to the target.
+function autoFind(){
+  const cv=hunt.cv, W=cv.width, H=cv.height;
+  const d=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,W,H).data;
+  const r=Math.max(3,Math.round(Math.min(W,H)*.03)), step=Math.max(2,Math.round(r/2));
+  const T=rgbToLab(hexToRgb(S.target.hex));
+  let best={dE:Infinity, pt:[W/2,H/2], rgb:[128,128,128]};
+  for(let y=r;y<=H-r;y+=step) for(let x=r;x<=W-r;x+=step){
+    let s0=0,s1=0,s2=0,n=0;
+    for(let yy=y-r;yy<y+r;yy+=2) for(let xx=x-r;xx<x+r;xx+=2){ const i=(yy*W+xx)*4; s0+=d[i]; s1+=d[i+1]; s2+=d[i+2]; n++; }
+    const rgb=[s0/n,s1/n,s2/n], L=rgbToLab(rgb), dE=Math.hypot(L[0]-T[0],L[1]-T[1],L[2]-T[2]);
+    if(dE<best.dE) best={dE, pt:[x,y], rgb};
+  }
+  hunt.pt=best.pt; hunt.found=rgbToHex(best.rgb);
+}
+function useImage(src){
+  // keep the whole photo (no crop); only limit its size
+  const max=900, w=src.width, h=src.height, k=Math.min(1,max/Math.max(w,h));
+  const cv=document.createElement("canvas"); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+  hunt={cv, pt:null, found:null}; autoFind(); go("hunt");
+}
+function onPick(e){
+  const file=e.target.files[0]; if(!file) return;
+  const img=new Image(); img.onload=()=>{ useImage(img); URL.revokeObjectURL(img.src); };
+  img.onerror=()=>toast("이 사진을 열 수 없어요. 다른 사진을 골라주세요");
+  img.src=URL.createObjectURL(file); e.target.value="";
+}
+$("#file").addEventListener("change", onPick);
+$("#gallery").addEventListener("change", onPick);
+function saveFind(){
+  const c=hunt.cv, k=Math.min(1,640/Math.max(c.width,c.height)), t=document.createElement("canvas");
+  t.width=Math.round(c.width*k); t.height=Math.round(c.height*k); t.getContext("2d").drawImage(c,0,0,t.width,t.height);
+  const f={id:Date.now().toString(36), targetName:S.target.name, targetHex:S.target.hex, foundHex:hunt.found,
+    score:scoreOf(deltaE(S.target.hex,hunt.found)), photo:t.toDataURL("image/jpeg",.72), at:Date.now()};
+  const had=S.finds.some(x=>x.targetHex===f.targetHex), prev=S.finds; S.finds=prev.concat(f);
+  if(!save()){ S.finds=prev; return; }
+  hunt.saved=S.finds.filter(x=>x.targetHex===f.targetHex).length;
+  toast(had?`${f.targetName}에 사진을 추가했어요`:`${f.targetName}을 컬렉션에 저장했어요`);
+  render();
+}
+
+/* ===================== card rendering (Diary Grid) ===================== */
+const K = {paper:"#F6F6F7", print:"#FFFFFF", ink:"#141414", muted:"#6E6E73", rule:"#E5E5E8", tape:"rgba(205,205,212,.8)", lime:"#B8DB72", marigold:"#E9A93A"};
+const HAND = n => `700 ${Math.round(n*.78)}px ${curFam()}`;
+const SANS = (w,n) => `${w} ${n}px ${curFam()}`;
+function cover(g,img,x,y,w,h){
+  const s=Math.max(w/img.width,h/img.height), sw=w/s, sh=h/s;
+  g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h);
+}
+function turned(g,cx,cy,deg,fn){ g.save(); g.translate(cx,cy); g.rotate(deg*Math.PI/180); fn(); g.restore(); }
+function shadowed(g,fn){ g.save(); g.shadowColor="rgba(0,0,0,.22)"; g.shadowBlur=26; g.shadowOffsetY=10; fn(); g.restore(); }
+// masking tape with zig-zag ends, centred on (cx,cy)
+function tape(g,cx,cy,w,h,deg){
+  turned(g,cx,cy,deg,()=>{
+    const x=-w/2, y=-h/2, t=8, n=6; g.fillStyle=K.tape; g.beginPath(); g.moveTo(x,y);
+    for(let i=1;i<=n;i++) g.lineTo(x+(i%2?t:0), y+h*i/n);
+    for(let i=n-1;i>=0;i--) g.lineTo(x+w-(i%2?t:0), y+h*i/n);
+    g.closePath(); g.fill();
+  });
+}
+// hand-drawn marigold ellipse around a box
+function ring(g,cx,cy,w,h){ turned(g,cx,cy,-3,()=>{ g.strokeStyle=K.marigold; g.lineWidth=5; g.beginPath(); g.ellipse(0,0,w/2,h/2,0,0,Math.PI*2); g.stroke(); }); }
+// right-aligned wordmark: (right, baseline) is its bottom-right corner
+function logo(g,right,y,s){
+  g.font=HAND(s); g.textBaseline="alphabetic"; g.textAlign="left";
+  const x = right - (s*1.7 + g.measureText("ColorHunt").width);
+  ["#F47B2A","#8CCBF1","#8AB55A"].forEach((c,i)=>{ g.fillStyle=c; g.fillRect(x+i*s*.5,y-s*.95,s*.38,s*.95); });
+  g.fillStyle=K.ink; g.fillText("ColorHunt",x+s*1.7,y-s*.08);
+}
+async function drawCard(){
+  const f=S.finds.find(x=>x.id===card.id); if(!f) return;
+  try{ await Promise.all([document.fonts.load(HAND(40)), document.fonts.load(SANS(700,26)), document.fonts.load(SANS(500,28))]); }catch(e){}
+  const img=await new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.src=f.photo; });
+  const W=1080,H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  const hex = card.show==="found" ? f.foundHex : f.targetHex;
+  const label = card.show==="found" ? `발견한 색 ${f.foundHex}` : `목표 색 ${f.targetHex}`;
+  g.textBaseline="alphabetic";
+
+  if(card.tpl==="overlay"){
+    cover(g,img,0,0,W,H);
+    // a paper note taped onto the photo
+    const nw=760, nh=312, cx=64+nw/2, cy=H-72-nh/2;
+    turned(g,cx,cy,-2,()=>{
+      shadowed(g,()=>{ g.fillStyle=K.paper; g.fillRect(-nw/2,-nh/2,nw,nh); });
+      g.strokeStyle=K.rule; g.lineWidth=2;
+      for(let y=-nh/2+96; y<nh/2-20; y+=64){ g.beginPath(); g.moveTo(-nw/2+24,y); g.lineTo(nw/2-24,y); g.stroke(); }
+      // color chip as a tiny print
+      shadowed(g,()=>{ g.fillStyle=K.print; g.fillRect(-nw/2+36,-nh/2+44,200,200); });
+      g.fillStyle=hex; g.fillRect(-nw/2+46,-nh/2+54,180,180);
+      g.fillStyle=K.ink; g.font=HAND(76); g.fillText(f.targetName,-nw/2+272,-nh/2+122,nw-310);
+      g.fillStyle=K.muted; g.font=SANS(500,26); g.fillText(`${label}  ·  ${f.score}점`,-nw/2+274,-nh/2+176);
+      if(card.caption){ g.fillStyle=K.ink; g.font=HAND(40); g.fillText(card.caption,-nw/2+274,-nh/2+234,nw-310); }
+      logo(g,nw/2-32,nh/2-26,30);
+    });
+    tape(g,cx-120,H-72-nh-4,190,52,7);
+  } else {
+    // diary page
+    g.fillStyle=K.paper; g.fillRect(0,0,W,H);
+    g.strokeStyle=K.rule; g.lineWidth=2;
+    for(let y=196; y<H; y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
+    g.fillStyle=K.ink; g.font=SANS(700,26);
+    g.textAlign="left"; g.fillText(dstr(f.at),72,100);
+    g.textAlign="left";
+    // taped print photo
+    const ps=760, pcx=W/2, pcy=640;
+    turned(g,pcx,pcy,2.5,()=>{
+      shadowed(g,()=>{ g.fillStyle=K.print; g.fillRect(-ps/2-22,-ps/2-22,ps+44,ps+44); });
+      cover(g,img,-ps/2,-ps/2,ps,ps);
+    });
+    tape(g,pcx,pcy-ps/2-24,220,56,-6);
+    // color chip pinned to the corner of the photo
+    turned(g,pcx+ps/2-40,pcy+ps/2-10,-6,()=>{ shadowed(g,()=>{ g.fillStyle=K.print; g.fillRect(-80,-80,160,160); }); g.fillStyle=hex; g.fillRect(-68,-68,136,136); });
+    // handwriting
+    turned(g,80,1150,-2,()=>{ g.fillStyle=K.ink; g.font=HAND(88); g.fillText(f.targetName,0,0,600); });
+    g.fillStyle=K.muted; g.font=SANS(500,26); g.fillText(label,84,1218);
+    const sc=`${f.score}점`; g.font=HAND(56); const sw=g.measureText(sc).width;
+    g.fillStyle=K.ink; g.fillText(sc,W-84-sw,1218);
+    if(card.caption){ g.fillStyle=K.ink; g.font=HAND(44); g.fillText(card.caption,84,1284,W-168); }
+    logo(g,W-72,H-26,30);
+  }
+  card.canvas=cv;
+  const p=$("#preview"); if(p) p.src=cv.toDataURL("image/png");
+}
+async function shareCard(){
+  const cv=card.canvas; if(!cv) return;
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  shareBlob(blob,"colorhunt-card.png");
+}
+function dataUrlBlob(u){
+  const [h,b]=u.split(","), bin=atob(b), a=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+  return new Blob([a],{type:h.slice(5,h.indexOf(";"))});
+}
+async function shareBlob(blob,name){
+  // 1) claude.ai: the downloads capability (browser download, or the share sheet in the Claude app)
+  try{
+    const dl = window.claude && await window.claude.use("downloads");
+    if(dl){ await dl.save({filename:name, data:blob}); toast("저장했어요"); return; }
+  }catch(e){ if(e && e.code==="declined") return; }
+  // 2) anywhere else: the system share sheet
+  const file=new File([blob],name,{type:blob.type});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"ColorHunt"}); return; }
+  }catch(e){ if(e.name==="AbortError") return; }
+  toast("여기서는 바로 저장할 수 없어요. 이미지를 길게 눌러 저장하세요");
+}
+
+/* ===================== events ===================== */
+document.addEventListener("click", e=>{
+  const nav=e.target.closest("[data-nav]"); if(nav){ go(nav.dataset.nav); return; }
+  const a=e.target.closest("[data-act]"); if(!a) return;
+  const act=a.dataset.act;
+  if(act==="go-hunt"){ S.target={name:S.daily.name,hex:S.daily.hex}; save(); hunt={cv:null,pt:null,found:null}; go("hunt"); }
+  if(act==="pick"){ sheet={name:a.dataset.name,hex:a.dataset.hex,idx:0}; renderSheet(); }
+  if(act==="close-sheet" && e.target===a){ sheet=null; renderSheet(); }
+  if(act==="add-photo"){ S.target={name:sheet.name,hex:sheet.hex}; save(); sheet=null; hunt={cv:null,pt:null,found:null}; go("hunt"); }
+  if(act==="dot"){ const car=$("#car"); car.scrollTo({left:+a.dataset.i*carStep(car),behavior:"smooth"}); }
+  if(act==="delete"){
+    if(!sheet.confirm){ sheet.confirm=true; a.classList.add("on"); toast("한 번 더 누르면 삭제돼요"); return; }
+    const f=sheetFind(); S.finds=S.finds.filter(x=>x.id!==f.id); save(); toast("사진을 삭제했어요");
+    const n=sheetList().length; if(n){ sheet.idx=Math.min(sheet.idx,n-1); sheet.confirm=false; } else sheet=null;
+    render(); return;
+  }
+  if(act==="hunt-camera"||act==="hunt-gallery"){
+    $(act==="hunt-camera"?"#file":"#gallery").click();
+    S.target={name:sheet.name,hex:sheet.hex}; save(); sheet=null; hunt={cv:null,pt:null,found:null}; go("hunt");
+  }
+  if(act==="share-photo"){ const f=sheetFind(); if(f) shareBlob(dataUrlBlob(f.photo),`colorhunt-${f.targetName.toLowerCase().replace(/\s+/g,"-")}.jpg`); }
+  if(act==="camera") $("#file").click();
+  if(act==="shutter") shutter();
+  if(act==="day"){ homeDay=a.dataset.v; render(); }
+  if(act==="profile"){ prevView=view; go("profile"); }
+  if(act==="back"){ if(view==="auth"){ go("profile"); } else go(prevView==="profile"||prevView==="auth"?"home":prevView); }
+  if(act==="font"){ S.font=a.dataset.v; save(); applyFont(); render(); }
+  if(act==="theme"){ S.theme=a.dataset.v; save(); applyTheme(); render(); }
+  if(act==="signup"){ authMode="welcome"; go("auth"); }
+  if(act==="auth-mode"){ authMode=a.dataset.v; render(); window.scrollTo(0,0); }
+  if(act==="auth-google") finishAuth(S.profile&&S.profile.name, "Google 계정", "google");
+  if(act==="auth-forgot") toast("재설정 링크는 앱 버전에서 메일로 보내드려요");
+  if(act==="peek"){ const i=$("#"+a.dataset.v); i.type=i.type==="password"?"text":"password"; a.classList.toggle("on", i.type==="text"); }
+  if(act==="auth-submit" && validateAuth()){
+    const email=$("#a-email").value.trim();
+    finishAuth(authMode==="signup"?$("#a-name").value.trim():(S.profile&&S.profile.name)||email.split("@")[0], email, "email");
+  }
+  if(act==="logout"){ S.profile={...S.profile, member:false, email:"", provider:""}; save(); toast("로그아웃했어요"); render(); }
+  if(act==="flip"){
+    if(cam.state==="blocked"){ toast("이 화면에서는 카메라를 전환할 수 없어요"); return; }
+    cam.facing = cam.facing==="user" ? "environment" : "user"; stopCam(); startCam();
+  }
+  if(act==="again"){ hunt={cv:null,pt:null,found:null}; render(); }
+  if(act==="view-col"){ const t=S.target; hunt={cv:null,pt:null,found:null}; openBooks.add("all"); go("collection"); sheet={name:t.name,hex:t.hex,idx:0}; renderSheet(); }
+  if(act==="today-shot"){ S.target={name:S.daily.name,hex:S.daily.hex}; save(); hunt={cv:null,pt:null,found:null}; go("hunt"); }
+  if(act==="col-tab"){ openBooks.add(a.dataset.v); go("collection"); }
+  if(act==="book"){ const v=a.dataset.v; openBooks.has(v)?openBooks.delete(v):openBooks.add(v); render(); }
+  if(act==="cal"){ const [y,m]=calYM; const d=new Date(y,m+(+a.dataset.v),1); calYM=[d.getFullYear(),d.getMonth()]; render(); }
+  if(act==="col-set"){ colTab=a.dataset.v; render(); }
+  if(act==="theme-toggle"){ openTheme = openTheme===a.dataset.v ? null : a.dataset.v; render(); }
+  if(act==="gallery") $("#gallery").click();
+  if(act==="save") saveFind();
+  if(act==="to-card"){ card.id=a.dataset.id||sheetFind().id; sheet=null; go("cards"); }
+  if(act==="card-pick"){ card.id=a.dataset.id; render(); }
+  if(act==="tpl"){ card.tpl=a.dataset.v; render(); }
+  if(act==="show"){ card.show=a.dataset.v; render(); }
+  if(act==="share") shareCard();
+});
+let capT, nameT; document.addEventListener("input", e=>{
+  if(e.target.matches("[data-auth]")) validateAuth();
+  if(e.target.id==="pfname"){ S.profile={...(S.profile||{}), name:e.target.value.trim()||"게스트"}; clearTimeout(nameT); nameT=setTimeout(save,300); } if(e.target.id==="cap"){ card.caption=e.target.value; clearTimeout(capT); capT=setTimeout(drawCard,250); } });
+document.addEventListener("change", e=>{ if(e.target.matches("[data-auth]")) validateAuth(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && sheet){ sheet=null; renderSheet(); } });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ stopCam(); return; } if(view==="home"||view==="hunt") render(); }); // new day while the app was in the background
+window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(VIEWS[v] && v!==view){ view=v; render(); } });
+
+applyFont(); applyTheme();
+render();
+</script>
+</body>
+</html>

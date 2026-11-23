@@ -6,6 +6,8 @@ import com.example.colorhunt.model.ColorItem
 import com.example.colorhunt.model.FindRecord
 import com.example.colorhunt.model.ThemeChallenge
 import com.example.colorhunt.model.UserProfile
+import com.example.colorhunt.model.selectDailyColor
+import com.example.colorhunt.model.streak
 import com.example.colorhunt.util.ImageBase64Helper
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -15,8 +17,6 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import com.example.colorhunt.model.selectDailyColor
-import com.example.colorhunt.model.streak
 
 data class HomeStats(
     val weeklyCounts: List<Int>,   // 월(0) ~ 일(6) 요일별 수집 횟수
