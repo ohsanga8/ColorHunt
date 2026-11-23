@@ -1,4 +1,4 @@
-# ColorHunt 디자인 (Healthcare V3)
+# ColorHunt 디자인 프로토타입
 
 프론트엔드 구현용 디자인 자료입니다. 앱 코드(`app/`)와는 별개이며 빌드에 포함되지 않습니다.
 
