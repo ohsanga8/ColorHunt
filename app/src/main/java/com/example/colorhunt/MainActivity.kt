@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.colorhunt.repository.AssetCatalogRepository
 import com.example.colorhunt.repository.FirestoreCatalogRepository
+import com.example.colorhunt.repository.FirestoreFindRepository
 import com.example.colorhunt.repository.LocalFindStore
 import com.example.colorhunt.ui.ColorHuntApp
 import com.example.colorhunt.ui.HuntViewModel
@@ -24,7 +25,8 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val catalog = FirestoreCatalogRepository(AssetCatalogRepository(application))
-                HuntViewModel(application, catalog, LocalFindStore(application))
+                val findStore = FirestoreFindRepository(application, LocalFindStore(application))
+                HuntViewModel(application, catalog, findStore)
             }
         }
     }
