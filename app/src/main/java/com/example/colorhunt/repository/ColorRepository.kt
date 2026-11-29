@@ -11,6 +11,7 @@ import com.example.colorhunt.model.streak
 import com.example.colorhunt.util.ImageBase64Helper
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
 import org.json.JSONArray
 import java.time.DayOfWeek
@@ -158,6 +159,36 @@ class ColorRepository(
         }.await()
 
         finalRecord
+    }
+
+    /**
+     * 수집 기록 삭제 + UserProfile 달성률(collectedColorIds, totalCollected) 재계산
+     */
+    suspend fun deleteFindRecord(
+        findId: String,
+        uid: String? = auth.currentUser?.uid
+    ): Result<List<FindRecord>> = runCatching {
+        val targetUid = uid ?: error("로그인이 필요합니다.")
+        findsCollection.document(findId).delete().await()
+
+        val remaining = findsCollection.whereEqualTo("uid", targetUid).get().await()
+            .toObjects(FindRecord::class.java)
+            .sortedByDescending { it.createdAt }
+
+        val updatedIds = remaining
+            .map { it.colorId }
+            .filter { it.isNotBlank() }
+            .distinct()
+
+        usersCollection.document(targetUid).set(
+            mapOf(
+                "collectedColorIds" to updatedIds,
+                "totalCollected" to updatedIds.size
+            ),
+            SetOptions.merge()
+        ).await()
+
+        remaining
     }
 
     /**

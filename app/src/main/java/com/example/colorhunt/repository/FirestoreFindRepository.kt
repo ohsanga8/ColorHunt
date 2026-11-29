@@ -7,9 +7,7 @@ import android.util.Log
 import com.example.colorhunt.model.FindRecord
 import com.example.colorhunt.util.ImageBase64Helper
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -18,8 +16,7 @@ class FirestoreFindRepository(
     context: Context,
     private val localStore: LocalFindStore,
     private val colorRepo: ColorRepository = ColorRepository(),
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
-    private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
+    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) : FindRepository {
 
     private val cacheDir = context.cacheDir
@@ -76,14 +73,10 @@ class FirestoreFindRepository(
 
     override suspend fun remove(findId: String): List<FindRecord> = withContext(Dispatchers.IO) {
         localStore.remove(findId)
-        val uid = auth.currentUser?.uid
-        if (uid != null) {
-            runCatching {
-                db.collection("finds").document(findId).delete().await()
-            }.onFailure { e ->
-                Log.w("ColorHuntFind", "Firestore 삭제 실패", e)
-            }
+        val uid = auth.currentUser?.uid ?: return@withContext localStore.read()
+        colorRepo.deleteFindRecord(findId, uid).getOrElse { e ->
+            Log.w("ColorHuntFind", "Firestore 삭제 실패", e)
+            read()
         }
-        read()
     }
 }

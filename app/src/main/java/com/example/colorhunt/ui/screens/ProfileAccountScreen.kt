@@ -23,7 +23,11 @@ import com.example.colorhunt.ui.theme.HuntPalette
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun ProfileAccountScreen(accent: Color, onBack: () -> Unit) {
+internal fun ProfileAccountScreen(
+    accent: Color,
+    onBack: () -> Unit,
+    onAuthChanged: () -> Unit = {}
+) {
     val authRepo = remember { AuthRepository() }
     val scope = rememberCoroutineScope()
 
@@ -92,6 +96,7 @@ internal fun ProfileAccountScreen(accent: Color, onBack: () -> Unit) {
                     authRepo.signOut()
                     currentProfile = null
                     page = "welcome"
+                    onAuthChanged()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -177,6 +182,7 @@ internal fun ProfileAccountScreen(accent: Color, onBack: () -> Unit) {
                         isLoading = false
                         result.onSuccess { profile ->
                             currentProfile = profile
+                            onAuthChanged()
                         }.onFailure { e ->
                             errorMessage = e.localizedMessage ?: "요청에 실패했습니다."
                         }

@@ -77,8 +77,8 @@ class HuntViewModel internal constructor(
     private var analysisJob: Job? = null
     private var analysisGeneration = 0
 
-    var dailyHistory by mutableStateOf<Map<String, String>>(emptyMap()); private set
-    var savedRecord by mutableStateOf<FindRecord?>(null); private set
+    var dailyHistory: Map<String, String> by mutableStateOf(emptyMap()); private set
+    var savedRecord: FindRecord? by mutableStateOf(null); private set
 
     var today by mutableStateOf(LocalDate.now())
         private set
@@ -89,6 +89,17 @@ class HuntViewModel internal constructor(
     init { load() }
 
     fun load() = loadCatalog(readRecords = true)
+
+    fun reloadRecords() {
+        viewModelScope.launch {
+            try {
+                records = finds.read()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                report("기록을 새로고침하지 못했어요.")
+            }
+        }
+    }
 
     fun refreshDaily() {
         if (catalogJob?.isActive != true) loadCatalog(readRecords = false)
