@@ -13,6 +13,8 @@ interface FindRepository {
     /** Copies the capture and returns its stored record. The caller owns the temporary photo. */
     suspend fun save(photo: File, colorId: String, foundHex: String, score: Int, memo: String): FindRecord
 
+    suspend fun replacePhoto(original: FindRecord, photo: File, foundHex: String, score: Int): FindRecord
+
     /** Removes one record and returns the current collection, newest first. */
     suspend fun remove(findId: String): List<FindRecord>
 }

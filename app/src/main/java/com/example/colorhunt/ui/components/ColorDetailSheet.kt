@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,9 +40,9 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ColorDetailSheet(color: ColorItem, vm: HuntViewModel, onDismiss: () -> Unit,
-                             onCard: (String) -> Unit, onCapture: () -> Unit) {
+                             initialFindId: String?, onCard: (String) -> Unit, onCapture: () -> Unit) {
     val records = vm.records.filter { it.colorId == color.colorId }
-    val pager = rememberPagerState { records.size }
+    val pager = rememberPagerState(initialPage = records.indexOfFirst { it.findId == initialFindId }.coerceAtLeast(0)) { records.size }
     val selected = records.getOrNull(pager.currentPage)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -86,8 +87,13 @@ internal fun ColorDetailSheet(color: ColorItem, vm: HuntViewModel, onDismiss: ()
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(.82f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val sheetHeight = if (records.isEmpty()) Modifier.wrapContentHeight() else Modifier.fillMaxHeight(.82f)
+        Column(
+            modifier = Modifier.fillMaxWidth().then(sheetHeight)
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Spacer(Modifier.size(44.dp).background(swatch(color.hex), RoundedCornerShape(4.dp)))
                 Column {
@@ -115,6 +121,12 @@ internal fun ColorDetailSheet(color: ColorItem, vm: HuntViewModel, onDismiss: ()
                         Text("${selected.similarityScore}점", fontWeight = FontWeight.Bold)
                     }
                     if (selected.memo.isNotBlank()) Text(selected.memo)
+                    OutlinedButton(onClick = {
+                        onDismiss()
+                        vm.start(color, selected)
+                    }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.retake_record))
+                    }
                     val buttons = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(onClick = { onCard(selected.findId) }, modifier = Modifier.weight(1.2f), colors = buttons, contentPadding = PaddingValues(4.dp)) { Text("카드 만들기", fontSize = 13.sp) }

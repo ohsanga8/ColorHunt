@@ -229,14 +229,16 @@ private fun HomeDates(dates: List<LocalDate>, day: LocalDate, grouped: Map<Local
                     contentAlignment = Alignment.Center
                 ) {
                     Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) {
+                            if (latest != null) {
+                                Spacer(Modifier.size(8.dp).background(swatch(latest.foundHex), CircleShape)
+                                    .border(1.dp, Color.White, CircleShape))
+                            }
+                        }
                         Text(date.dayOfMonth.toString(), color = if (active) Color.White else HuntPalette.Ink,
                             fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
                         Text(if (isToday) "오늘" else "월화수목금토일"[date.dayOfWeek.value - 1].toString(),
                             fontSize = 11.sp, lineHeight = 14.sp, color = if (active) Color.LightGray else HuntPalette.Muted)
-                    }
-                    if (latest != null) {
-                        Spacer(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 8.dp).size(10.dp)
-                            .background(swatch(latest.foundHex), CircleShape).border(2.dp, Color.White, CircleShape))
                     }
                 }
             }

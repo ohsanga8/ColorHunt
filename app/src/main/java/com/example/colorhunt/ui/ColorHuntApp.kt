@@ -44,13 +44,28 @@ private fun HuntScreens(vm: HuntViewModel) {
     val snackbars = remember { SnackbarHostState() }
     var previousTab by rememberSaveable { mutableIntStateOf(0) }
     var detail by remember { mutableStateOf<ColorItem?>(null) }
+    var detailFindId by remember { mutableStateOf<String?>(null) }
     var cardId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(vm.message) {
         vm.message?.let { snackbars.showSnackbar(it); vm.clearMessage() }
     }
+    fun returnToOriginal() {
+        val original = vm.replacingRecord ?: return
+        detail = vm.target
+        detailFindId = original.findId
+        vm.closeCapture()
+        vm.tab = 1
+    }
+    LaunchedEffect(vm.savedRecord) {
+        if (vm.savedRecord != null && vm.replacingRecord != null) {
+            returnToOriginal()
+            vm.report("사진을 교체했어요.")
+        }
+    }
     BackHandler(enabled = detail != null || vm.target != null || vm.tab != 0) {
         when {
-            detail != null -> detail = null
+            detail != null -> { detail = null; detailFindId = null }
+            vm.replacingRecord != null && !vm.busy -> returnToOriginal()
             vm.target != null -> { vm.closeCapture(); if (!vm.busy) vm.tab = 0 }
             vm.tab == 5 -> vm.tab = previousTab
             else -> vm.tab = 0
@@ -59,8 +74,9 @@ private fun HuntScreens(vm: HuntViewModel) {
     fun navigate(index: Int) {
         if (vm.busy) return
         detail = null
+        detailFindId = null
         if (index == 2) {
-            if (vm.target == null) vm.dailyColor?.let(vm::start)
+            if (vm.target == null) vm.dailyColor?.let { vm.start(it) }
         } else vm.closeCapture()
         vm.tab = index
     }
@@ -123,7 +139,7 @@ private fun HuntScreens(vm: HuntViewModel) {
         }
     }
     detail?.let { color ->
-        ColorDetailSheet(color, vm, onDismiss = { detail = null }, onCard = { id ->
+        ColorDetailSheet(color, vm, initialFindId = detailFindId, onDismiss = { detail = null; detailFindId = null }, onCard = { id ->
             cardId = id
             navigate(4)
         }, onCapture = {

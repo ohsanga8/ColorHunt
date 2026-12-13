@@ -50,17 +50,43 @@ class LocalFindStore(context: Context) : FindRepository {
             }
         }
 
+    override suspend fun replacePhoto(original: FindRecord, photo: File, foundHex: String, score: Int): FindRecord =
+        withContext(Dispatchers.IO) {
+            synchronized(fileLock) {
+                val existing = readRecords()
+                val current = existing.single { it.findId == original.findId }
+                check(current == original)
+                val destination = File(photosDir, "${UUID.randomUUID()}.jpg")
+                val updated = current.copy(localPhotoPath = destination.absolutePath, photoUrl = "",
+                    foundHex = foundHex, similarityScore = score)
+                val updatedList = existing.map { if (it.findId == current.findId) updated else it }
+                try {
+                    photo.copyTo(destination)
+                    writeRecords(updatedList)
+                } catch (error: Exception) {
+                    destination.delete()
+                    throw error
+                }
+                deleteUnusedPhoto(current, updatedList)
+                updated
+            }
+        }
+
     override suspend fun remove(findId: String): List<FindRecord> = withContext(Dispatchers.IO) {
         synchronized(fileLock) {
             val existing = readRecords()
             val removed = existing.firstOrNull { it.findId == findId } ?: return@synchronized existing
             val remaining = existing.filterNot { it.findId == findId }
             writeRecords(remaining)
-            val photo = File(removed.localPhotoPath)
-            if (photo.parentFile == photosDir && remaining.none { it.localPhotoPath == removed.localPhotoPath }) {
-                photo.delete()
-            }
+            deleteUnusedPhoto(removed, remaining)
             remaining
+        }
+    }
+
+    private fun deleteUnusedPhoto(record: FindRecord, remaining: List<FindRecord>) {
+        val photo = File(record.localPhotoPath)
+        if (photo.parentFile == photosDir && remaining.none { it.localPhotoPath == record.localPhotoPath }) {
+            photo.delete()
         }
     }
 

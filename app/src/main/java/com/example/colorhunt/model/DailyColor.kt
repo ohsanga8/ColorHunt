@@ -3,7 +3,6 @@ package com.example.colorhunt.model
 import java.time.LocalDate
 import kotlin.math.abs
 
-/** 같은 날짜와 같은 서버 색 목록이면 기기에 관계없이 같은 목표를 선택한다. */
 internal fun selectDailyColor(colors: List<ColorItem>, date: LocalDate): ColorItem? {
     val candidates = colors.filter {
         it.colorId.isNotBlank() && it.name.isNotBlank() && dailyHex.matches(it.hex)

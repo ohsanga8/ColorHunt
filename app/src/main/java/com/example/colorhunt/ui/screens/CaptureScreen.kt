@@ -20,6 +20,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -78,17 +80,16 @@ fun CaptureScreen(
     }
     LaunchedEffect(Unit) { if (!granted && !requested) { requested = true; permission.launch(Manifest.permission.CAMERA) } }
 
-    BoxWithConstraints(modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 14.dp), contentAlignment = Alignment.TopCenter) {
-        // A 3:4 viewfinder leaves room for the live score and the controls on short screens.
-        val finderWidth = minOf(maxWidth, 460.dp, ((maxHeight - 120.dp) * .75f).coerceAtLeast(96.dp))
-        Column(Modifier.width(finderWidth), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 14.dp), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 460.dp).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             var front by rememberSaveable { mutableStateOf(false) }
             var both by remember { mutableStateOf(false) }
             if (granted) {
-                CameraPreview(Modifier.fillMaxWidth(), processing, onPhoto, onError, targetColor, front) { both = it }
+                CameraPreview(Modifier.fillMaxWidth().weight(1f), processing, onPhoto, onError, targetColor, front) { both = it }
             } else {
                 Column(
-                    Modifier.fillMaxWidth().aspectRatio(.75f).clip(RoundedCornerShape(22.dp)).background(HuntPalette.SkyPale).padding(24.dp),
+                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(22.dp)).background(HuntPalette.SkyPale)
+                        .verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text("카메라를 켜 볼까요?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -214,7 +215,7 @@ private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (Fil
                 LinearProgressIndicator(progress = { (live?.score ?: 0) / 100f }, modifier = Modifier.weight(1f).height(6.dp).clip(CircleShape), color = HuntPalette.Ink, trackColor = Color(0xFFEBEBEB), drawStopIndicator = {})
             }
         }
-        Box(Modifier.fillMaxWidth().aspectRatio(.75f).clip(RoundedCornerShape(22.dp)).background(Color(0xFF20323E))) {
+        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(22.dp)).background(Color(0xFF20323E))) {
             AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
             if (ready && failure == null) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -230,6 +231,7 @@ private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (Fil
                     }
                 }
             }
+        }
         Button(
             onClick = {
                 if (!ready || capturing || processing) return@Button
@@ -250,11 +252,10 @@ private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (Fil
                         })
                 } catch (_: Exception) { capturing = false; file.delete(); latestError("촬영을 시작하지 못했어요. 다시 시도해 주세요.") }
             }, enabled = ready && !capturing && !processing,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).size(64.dp).border(4.dp, Color.White, CircleShape)
+            modifier = Modifier.align(Alignment.CenterHorizontally).size(72.dp).border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                 .semantics { contentDescription = "촬영하기" }, contentPadding = PaddingValues(6.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), shape = CircleShape
-        ) { Box(Modifier.size(48.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(target.hex)))) }
-        }
+        ) { Box(Modifier.size(56.dp).clip(CircleShape).background(swatch(target.hex))) }
     }
 }
 

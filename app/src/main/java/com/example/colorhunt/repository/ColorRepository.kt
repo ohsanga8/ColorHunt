@@ -92,6 +92,34 @@ class ColorRepository(
         }
     }
 
+    suspend fun replaceFindPhoto(
+        original: FindRecord,
+        photoUrl: String,
+        foundHex: String,
+        score: Int
+    ): FindRecord {
+        val ref = findsCollection.document(original.findId)
+        return db.runTransaction { transaction ->
+            val current = checkNotNull(transaction.get(ref).toObject(FindRecord::class.java))
+            check(current.uid == auth.currentUser?.uid && current.uid == original.uid)
+            check(current.colorId == original.colorId && current.photoUrl == original.photoUrl)
+            transaction.update(
+                ref, mapOf(
+                    "photoUrl" to photoUrl,
+                    "localPhotoPath" to "",
+                    "foundHex" to foundHex,
+                    "similarityScore" to score
+                )
+            )
+            current.copy(
+                photoUrl = photoUrl,
+                localPhotoPath = "",
+                foundHex = foundHex,
+                similarityScore = score
+            )
+        }.await()
+    }
+
     suspend fun getAllColors(): Result<List<ColorItem>> = runCatching {
         colorsCollection.get().await().toObjects(ColorItem::class.java)
     }
@@ -107,9 +135,6 @@ class ColorRepository(
         selectDailyColor(getAllColors().getOrThrow(), date)
     }
 
-    /**
-     * 수집 기록 저장 + UserProfile 달성률 원자적 업데이트 (Base64 이미지 자동 변환 포함)
-     */
     suspend fun saveFindRecord(
         record: FindRecord,
         capturedBitmap: Bitmap? = null
@@ -161,9 +186,6 @@ class ColorRepository(
         finalRecord
     }
 
-    /**
-     * 수집 기록 삭제 + UserProfile 달성률(collectedColorIds, totalCollected) 재계산
-     */
     suspend fun deleteFindRecord(
         findId: String,
         uid: String? = auth.currentUser?.uid
@@ -191,9 +213,6 @@ class ColorRepository(
         remaining
     }
 
-    /**
-     * 내 수집 기록 조회 (colorId를 넘기면 해당 색상만 필터링, 최신순)
-     */
     suspend fun getMyFinds(
         uid: String? = auth.currentUser?.uid,
         colorId: String? = null
@@ -206,9 +225,6 @@ class ColorRepository(
             .sortedByDescending { it.createdAt }
     }
 
-    /**
-     * V3 홈 화면용 통계 계산 (이번 주 요일별 수집, 연속 기록, 평균 유사도)
-     */
     suspend fun getHomeStats(
         uid: String? = auth.currentUser?.uid
     ): Result<HomeStats> = runCatching {

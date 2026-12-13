@@ -96,8 +96,8 @@ class HuntDemoTest {
         screenshot("04-challenges")
         val countBefore = vm.records.size
         val fixture = File(context.cacheDir, "test-regions.png")
-        val image = Bitmap.createBitmap(800, 600, Bitmap.Config.ARGB_8888)
-        for (y in 0 until 600) for (x in 0 until 800) image.setPixel(x, y, if (x < 400) Color.BLUE else Color.rgb(229,83,61))
+        val image = Bitmap.createBitmap(400, 1000, Bitmap.Config.ARGB_8888)
+        for (y in 0 until image.height) for (x in 0 until image.width) image.setPixel(x, y, if (x < image.width / 2) Color.BLUE else Color.rgb(229,83,61))
         fixture.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }; image.recycle()
         compose.runOnIdle {
             vm.start(vm.colorsById.getValue("v3_e5533d"))
@@ -108,6 +108,13 @@ class HuntDemoTest {
             .performTouchInput { click(androidx.compose.ui.geometry.Offset(width*.25f, height*.5f)) }
         compose.waitUntil(10000) { vm.match?.foundHex == "#0000FF" }
         assertFalse(vm.match!!.passed)
+        compose.onNodeWithText("80점부터 수집할 수 있어요.", substring = true).assertIsDisplayed()
+        val photoBounds = compose.onNodeWithContentDescription("촬영한 사진. 눌러서 분석할 영역을 선택하세요.").fetchSemanticsNode().boundsInRoot
+        val listBounds = compose.onNodeWithTag("review-list").fetchSemanticsNode().boundsInRoot
+        assertEquals(0.4f, photoBounds.width / photoBounds.height, 0.01f)
+        assertTrue(photoBounds.height <= listBounds.height * 0.5f + 1f)
+        val scoreBounds = compose.onNodeWithText("${vm.match!!.score}점").fetchSemanticsNode().boundsInRoot
+        assertTrue(scoreBounds.top >= photoBounds.bottom && scoreBounds.bottom <= listBounds.bottom)
         compose.onNodeWithTag("review-list").performScrollToNode(hasTestTag("save-photo"))
         compose.onNodeWithTag("save-photo").assertIsNotEnabled()
         compose.onNodeWithTag("review-list").performScrollToNode(hasContentDescription("촬영한 사진. 눌러서 분석할 영역을 선택하세요."))
@@ -160,6 +167,38 @@ class HuntDemoTest {
         compose.onNodeWithTag("tab-1").performClick()
         compose.onAllNodesWithText("Tomato").onFirst().performClick()
         compose.onNodeWithText("내가 찾은 토마토색").assertExists()
+        compose.onNodeWithText("재촬영").performScrollTo().performClick()
+        compose.runOnIdle { scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() } }
+        compose.onNodeWithText("내가 찾은 토마토색").assertExists()
+        assertEquals(record, vm.records.single { it.findId == record.findId })
+
+        compose.onNodeWithText("재촬영").performScrollTo().performClick()
+        val replacement = File(context.cacheDir, "replacement.png")
+        val newImage = Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888)
+        newImage.eraseColor(Color.BLUE)
+        for (y in 0 until 40) for (x in 0 until 15) newImage.setPixel(x, y, Color.rgb(229, 83, 61))
+        replacement.outputStream().use { newImage.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        newImage.recycle()
+        compose.runOnIdle { vm.acceptPhoto(replacement) }
+        compose.waitUntil(10000) { vm.match?.passed == false && !vm.busy }
+        compose.onNodeWithTag("review-list").performScrollToNode(hasText("이 사진으로 교체"))
+        compose.onNodeWithText("이 사진으로 교체").assertIsNotEnabled()
+        assertEquals(record, vm.records.single { it.findId == record.findId })
+        compose.runOnIdle { vm.sample(.2f, .5f) }
+        compose.waitUntil(10000) { vm.match?.score == 100 }
+        compose.onNodeWithText("이 사진으로 교체").performClick()
+        compose.waitUntil(10000) { vm.target == null && !vm.busy }
+        compose.onNodeWithText("내가 찾은 토마토색").assertExists()
+        val stored = kotlinx.coroutines.runBlocking { LocalFindStore(context).read() }
+        assertEquals(countBefore + 1, stored.size)
+        val updated = stored.single { it.findId == record.findId }
+        assertEquals(record.createdAt, updated.createdAt)
+        assertEquals(record.memo, updated.memo)
+        assertEquals(record.colorId, updated.colorId)
+        val decoded = BitmapFactory.decodeFile(updated.localPhotoPath)
+        assertEquals(40, decoded.width)
+        assertEquals(Color.BLUE, decoded.getPixel(25, 20))
+        decoded.recycle()
     }
 
     private fun screenshot(name: String) {

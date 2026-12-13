@@ -4,13 +4,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.example.colorhunt.R
 import com.example.colorhunt.ui.HuntViewModel
 import com.example.colorhunt.ui.components.EmptyBox
-import com.example.colorhunt.ui.components.RecordPhoto
+import com.example.colorhunt.ui.components.CardPhotoPicker
 import com.example.colorhunt.ui.components.Segments
 import com.example.colorhunt.ui.components.TabPage
 import com.example.colorhunt.ui.components.tabBodyPadding
@@ -65,13 +61,23 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
         }
     }
     val color = vm.colorsById[record?.colorId]
-    val preview by produceState<Bitmap?>(null, record, color, overlay, found, caption, vm) {
-        value = null
-        if (record != null && color != null) value = withContext(Dispatchers.Default) {
-            try { ColorCard.render(vm.finds.photoFile(record), record, color, overlay, found, caption) }
-            catch (e: Exception) { if (e is CancellationException) throw e; null }
-        }
+    var attempt by remember { mutableIntStateOf(0) }
+    val previewResult = key(record, color, overlay, found, caption, vm, attempt) {
+        produceState<Result<Bitmap>?>(null) {
+            if (record == null) return@produceState
+            value = try {
+                val image = withContext(Dispatchers.Default) {
+                    ColorCard.render(vm.finds.photoFile(record), record, requireNotNull(color), overlay, found, caption)
+                }
+                Result.success(image)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }.value
     }
+    val preview = previewResult?.getOrNull()
     TabPage(stringResource(R.string.cards_title), if (record == null) null else "사진을 골라 다이어리 한 장으로 만들어요") {
         LazyColumn(contentPadding = tabBodyPadding, verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("cards-list")) {
             if (record == null) item {
@@ -83,13 +89,7 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
                 }
             } else {
                 item {
-                    LazyRow(contentPadding = PaddingValues(5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(vm.records, key = { it.findId }) { item ->
-                            RecordPhoto(item, Modifier.size(64.dp).clip(RoundedCornerShape(6.dp))
-                                .border(if (item.findId == record.findId) 3.dp else 0.dp, HuntPalette.Ink, RoundedCornerShape(6.dp))
-                                .clickable { onSelect(item.findId) })
-                        }
-                    }
+                    CardPhotoPicker(vm.records, record, vm.colorsById, onSelect)
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -99,8 +99,21 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
                 }
                 item {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp).aspectRatio(.8f).clip(RoundedCornerShape(20.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-                        preview?.let { Image(it.asImageBitmap(), "공유 카드 미리보기", Modifier.fillMaxSize().pointerInput(it) { detectTapGestures(onLongPress = { _ -> exportCard = preview; saveCard.launch("ColorHunt.png") }) }) }
-                            ?: Text("카드 사진을 준비하고 있어요", color = HuntPalette.Muted)
+                        when {
+                            preview != null -> Image(
+                                preview.asImageBitmap(), "공유 카드 미리보기", Modifier.fillMaxSize().pointerInput(preview) {
+                                    detectTapGestures(onLongPress = {
+                                        exportCard = preview
+                                        saveCard.launch("ColorHunt.png")
+                                    })
+                                }
+                            )
+                            previewResult == null -> Text(stringResource(R.string.card_loading), color = HuntPalette.Muted)
+                            else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(stringResource(R.string.card_preview_failed), color = HuntPalette.Muted)
+                                TextButton(onClick = { attempt++ }) { Text(stringResource(R.string.card_retry)) }
+                            }
+                        }
                     }
                 }
                 item {

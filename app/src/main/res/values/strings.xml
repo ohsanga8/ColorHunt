@@ -29,4 +29,16 @@
     <string name="switch_camera">전면·후면 카메라 전환</string>
     <string name="daily_unavailable">오늘의 공통 색을 아직 확인하지 못했어요.</string>
     <string name="choose_collection_color">도감에서 색 고르기</string>
+    <string name="card_loading">카드 사진을 준비하고 있어요</string>
+    <string name="card_preview_failed">카드 사진을 불러오지 못했어요.</string>
+    <string name="card_retry">다시 시도</string>
+    <string name="review_match_success">일치! 도감에 붙일 수 있어요.</string>
+    <string name="review_try_another_area">%1$d점부터 수집할 수 있어요.\n사진에서 목표색과 더 비슷한 곳을 눌러 보세요.</string>
+    <string name="retake_record">재촬영</string>
+    <string name="replace_photo">이 사진으로 교체</string>
+    <string name="card_pick_photo">사진 선택</string>
+    <string name="card_view_all">전체 %1$d장 보기</string>
+    <string name="card_search_color">색 이름으로 검색</string>
+    <string name="card_no_matching_photos">이 색으로 수집한 사진이 없어요.</string>
+    <string name="card_photo_description">%1$s, %2$s 수집, %3$d점</string>
 </resources>

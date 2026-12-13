@@ -82,16 +82,22 @@ class RepositoryWiringTest {
         val data = android.util.Base64.encodeToString(output.toByteArray(), android.util.Base64.NO_WRAP)
         val record = FindRecord(findId = "remote-find", uid = "account-A", colorId = archived.colorId,
             foundHex = archived.hex, similarityScore = 95, photoUrl = "data:image/jpeg;base64,$data", createdAt = 1L)
+        val photos = (12 downTo 1).map { day ->
+            record.copy(findId = "recent-$day", createdAt = day * 86_400_000L, colorId = active.colorId)
+        } + record.copy(memo = "지난 시즌에 찍은 사진")
         val reader = LocalFindStore(app)
         val file = kotlinx.coroutines.runBlocking { reader.photoFile(record) }
         org.junit.Assert.assertArrayEquals(output.toByteArray(), file.readBytes())
+        val failPhoto = java.util.concurrent.atomic.AtomicBoolean(true)
         val finds = object : FindRepository {
-            override suspend fun read() = listOf(record)
+            override suspend fun read() = photos
             override suspend fun photoFile(record: FindRecord): File {
                 check(record.uid == "account-A" && record.photoUrl.isNotBlank() && record.localPhotoPath.isEmpty())
+                if (failPhoto.get()) throw java.io.IOException("테스트용 사진 읽기 실패")
                 return reader.photoFile(record)
             }
             override suspend fun save(photo: File, colorId: String, foundHex: String, score: Int, memo: String): FindRecord = error("Unexpected save")
+            override suspend fun replacePhoto(original: FindRecord, photo: File, foundHex: String, score: Int): FindRecord = error("Unexpected replacement")
             override suspend fun remove(findId: String): List<FindRecord> = error("Unexpected removal")
         }
         val prefs = listOf("hunt_daily", "hunt_daily_history").associateWith {
@@ -110,8 +116,20 @@ class RepositoryWiringTest {
             compose.onNodeWithText(winter.title).assertDoesNotExist()
             compose.onNodeWithTag("tab-4").performClick()
             compose.waitUntil(15000) {
+                compose.onAllNodesWithText("카드 사진을 불러오지 못했어요.").fetchSemanticsNodes().isNotEmpty()
+            }
+            failPhoto.set(false)
+            compose.onNodeWithText("다시 시도").performClick()
+            compose.waitUntil(15000) {
                 compose.onAllNodesWithContentDescription("공유 카드 미리보기").fetchSemanticsNodes().isNotEmpty()
             }
+            compose.onNodeWithText("전체 13장 보기").performClick()
+            compose.onNode(hasSetTextAction() and hasText("색 이름으로 검색")).performTextInput("없는 색")
+            compose.onNodeWithText("이 색으로 수집한 사진이 없어요.").assertIsDisplayed()
+            compose.onNode(hasSetTextAction() and hasText("색 이름으로 검색")).performTextReplacement(archived.name)
+            compose.onNodeWithContentDescription(archived.name + ",", substring = true).performClick()
+            compose.onNodeWithTag("cards-list").performScrollToNode(hasText("지난 시즌에 찍은 사진"))
+            compose.onNodeWithText("지난 시즌에 찍은 사진").assertExists()
             compose.onNodeWithTag("tab-1").performClick()
             compose.onNodeWithText(active.name).assertExists()
             compose.onNodeWithText("미션 컬렉션").performClick()

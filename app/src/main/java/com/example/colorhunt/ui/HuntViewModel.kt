@@ -78,6 +78,7 @@ class HuntViewModel internal constructor(
     private var analysisGeneration = 0
 
     var dailyHistory: Map<String, String> by mutableStateOf(emptyMap()); private set
+    var replacingRecord: FindRecord? by mutableStateOf(null); private set
     var savedRecord: FindRecord? by mutableStateOf(null); private set
 
     var today by mutableStateOf(LocalDate.now())
@@ -153,8 +154,21 @@ class HuntViewModel internal constructor(
         return ColorItem(id, name, hex)
     }
 
-    fun start(color: ColorItem) { if (busy) return; discard(); target = color; tab = 2; message = null }
-    fun closeCapture() { if (!busy) { discard(); target = null } }
+    fun start(color: ColorItem, original: FindRecord? = null) {
+        if (busy) return
+        discard()
+        replacingRecord = original
+        target = color
+        tab = 2
+        message = null
+    }
+
+    fun closeCapture() {
+        if (busy) return
+        discard()
+        replacingRecord = null
+        target = null
+    }
     fun retake() { if (!busy) discard() }
     private fun discard() {
         savedRecord = null
@@ -238,11 +252,17 @@ class HuntViewModel internal constructor(
         val photo = pendingPhoto ?: return
         if (busy || analyzing || !result.passed) return
         busy = true
+        val original = replacingRecord
         val caption = memo.trim()
         viewModelScope.launch {
             try {
-                val record = finds.save(photo, color.colorId, result.foundHex, result.score, caption)
-                records = listOf(record) + records
+                val record = if (original == null) {
+                    finds.save(photo, color.colorId, result.foundHex, result.score, caption)
+                } else {
+                    finds.replacePhoto(original, photo, result.foundHex, result.score)
+                }
+                records = if (original == null) listOf(record) + records
+                    else records.map { if (it.findId == record.findId) record else it }
                 discard()
                 savedRecord = record
             } catch (e: Exception) {
