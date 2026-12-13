@@ -1,7 +1,6 @@
 package com.example.colorhunt.repository
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
 import com.example.colorhunt.model.FindRecord
@@ -10,7 +9,8 @@ import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
+import com.example.colorhunt.util.ColorPhoto
+import kotlinx.coroutines.CancellationException
 
 class FirestoreFindRepository(
     context: Context,
@@ -33,23 +33,34 @@ class FirestoreFindRepository(
     }
 
     override suspend fun photoFile(record: FindRecord): File = withContext(Dispatchers.IO) {
-        val localFile = File(record.localPhotoPath)
-        if (localFile.isFile) return@withContext localFile
-
-        // Base64 이미지 문자열인 경우 캐시 파일로 복원
-        if (record.photoUrl.startsWith("data:image")) {
-            val cached = File(cacheDir, "find_${record.findId}.jpg")
-            if (cached.isFile) return@withContext cached
-            val bitmap = ImageBase64Helper.base64ToBitmap(record.photoUrl)
-            if (bitmap != null) {
-                FileOutputStream(cached).use { out ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
-                }
-                return@withContext cached
-            }
+        if (record.localPhotoPath.isBlank() && record.photoUrl.isNotBlank()) {
+            BackendPhoto.read(cacheDir, record.photoUrl)
+        } else {
+            localStore.photoFile(record)
         }
-        localStore.photoFile(record)
     }
+
+    override suspend fun replacePhoto(original: FindRecord, photo: File, foundHex: String, score: Int): FindRecord =
+        withContext(Dispatchers.IO) {
+            val uid = auth.currentUser?.uid
+            if (uid == null) {
+                check(original.uid.isBlank())
+                return@withContext localStore.replacePhoto(original, photo, foundHex, score)
+            }
+            check(original.uid == uid)
+            val bitmap = ColorPhoto.decode(photo, 600)
+            val payload = try { ImageBase64Helper.bitmapToBase64(bitmap) } finally { bitmap.recycle() }
+            val updated = colorRepo.replaceFindPhoto(original, payload, foundHex, score)
+            try {
+                val mirror = localStore.read().firstOrNull { it.findId == original.findId }
+                if (mirror != null) localStore.replacePhoto(mirror, photo, foundHex, score)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("ColorHuntFind", "교체된 사진의 기기 사본을 갱신하지 못했어요.", e)
+            }
+            updated
+        }
 
     override suspend fun save(
         photo: File,

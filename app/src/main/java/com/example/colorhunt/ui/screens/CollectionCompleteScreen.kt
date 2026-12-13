@@ -25,6 +25,7 @@ internal fun CollectionCompleteScreen(
     target: ColorItem,
     saved: FindRecord,
     photoCount: Int,
+    inChallenge: Boolean,
     onContinue: () -> Unit,
     onViewCollection: () -> Unit
 ) {
@@ -37,10 +38,10 @@ internal fun CollectionCompleteScreen(
             }
         }
         item { CaptureScore(target.hex, saved.foundHex, saved.similarityScore) }
-        item { Text("도감에 붙였어요! ${target.name}의 ${photoCount}번째 사진이에요.") }
+        item { Text("${target.name}의 ${photoCount}번째 사진이에요.") }
         item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onContinue) { Text(stringResource(R.string.continue_capture)) }
-            Button(onClick = onViewCollection) { Text(stringResource(R.string.view_in_collection)) }
+            Button(onClick = onViewCollection) { Text(stringResource(if (inChallenge) R.string.view_in_challenges else R.string.view_in_collection)) }
         } }
     }
 }

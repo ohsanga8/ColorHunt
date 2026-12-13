@@ -1,6 +1,5 @@
 package com.example.colorhunt.model
 
-/** Stable IDs in colors/themes must still resolve records from earlier seasons. */
 internal class ColorCatalog(
     val collectibleColors: List<ColorItem>,
     colors: List<ColorItem>,
