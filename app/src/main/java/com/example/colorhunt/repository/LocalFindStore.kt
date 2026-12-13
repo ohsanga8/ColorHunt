@@ -25,6 +25,8 @@ class LocalFindStore(context: Context) : FindRepository {
         synchronized(fileLock) { readRecords() }
     }
 
+    internal suspend fun readForOwner(uid: String): List<FindRecord> = read().filter { it.uid == uid }
+
     override suspend fun photoFile(record: FindRecord): File = withContext(Dispatchers.IO) {
         val file = File(record.localPhotoPath)
         if (file.isFile) file else BackendPhoto.read(cacheDir, record.photoUrl)
@@ -72,14 +74,17 @@ class LocalFindStore(context: Context) : FindRepository {
             }
         }
 
-    override suspend fun remove(findId: String): List<FindRecord> = withContext(Dispatchers.IO) {
+    override suspend fun remove(findId: String): List<FindRecord> = removeForOwner(findId, "")
+
+    internal suspend fun removeForOwner(findId: String, uid: String): List<FindRecord> = withContext(Dispatchers.IO) {
         synchronized(fileLock) {
             val existing = readRecords()
-            val removed = existing.firstOrNull { it.findId == findId } ?: return@synchronized existing
-            val remaining = existing.filterNot { it.findId == findId }
+            val removed = existing.firstOrNull { it.findId == findId && it.uid == uid }
+                ?: return@synchronized existing.filter { it.uid == uid }
+            val remaining = existing - removed
             writeRecords(remaining)
             deleteUnusedPhoto(removed, remaining)
-            remaining
+            remaining.filter { it.uid == uid }
         }
     }
 

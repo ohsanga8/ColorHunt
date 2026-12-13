@@ -1,7 +1,6 @@
 package com.example.colorhunt.repository
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.util.Log
 import com.example.colorhunt.model.FindRecord
 import com.example.colorhunt.util.ImageBase64Helper
@@ -24,11 +23,12 @@ class FirestoreFindRepository(
     override suspend fun read(): List<FindRecord> = withContext(Dispatchers.IO) {
         val uid = auth.currentUser?.uid
         if (uid == null) {
-            return@withContext localStore.read()
+            return@withContext localStore.readForOwner("")
         }
         colorRepo.getMyFinds(uid).getOrElse { e ->
-            Log.w("ColorHuntFind", "Firestore 조회 실패, 로컬 데이터로 대체합니다.", e)
-            localStore.read()
+            if (e is CancellationException) throw e
+            Log.w("ColorHuntFind", "계정 기록을 불러오지 못해 이 계정의 기기 기록을 사용합니다.", e)
+            localStore.readForOwner(uid)
         }
     }
 
@@ -52,7 +52,7 @@ class FirestoreFindRepository(
             val payload = try { ImageBase64Helper.bitmapToBase64(bitmap) } finally { bitmap.recycle() }
             val updated = colorRepo.replaceFindPhoto(original, payload, foundHex, score)
             try {
-                val mirror = localStore.read().firstOrNull { it.findId == original.findId }
+                val mirror = localStore.readForOwner(uid).firstOrNull { it.findId == original.findId }
                 if (mirror != null) localStore.replacePhoto(mirror, photo, foundHex, score)
             } catch (e: CancellationException) {
                 throw e
@@ -73,7 +73,6 @@ class FirestoreFindRepository(
         val uid = auth.currentUser?.uid
             ?: return@withContext localStore.save(photo, colorId, foundHex, score, memo)
 
-        val bitmap = BitmapFactory.decodeFile(photo.absolutePath)
         val pendingRecord = FindRecord(
             uid = uid,
             colorId = colorId,
@@ -82,21 +81,18 @@ class FirestoreFindRepository(
             memo = memo,
             createdAt = System.currentTimeMillis()
         )
-        colorRepo.saveFindRecord(
-            record = pendingRecord,
-            capturedBitmap = bitmap
-        ).getOrElse { e ->
-            Log.w("ColorHuntFind", "Firestore 저장 실패(로컬에 임시 저장)", e)
-            localStore.save(photo, colorId, foundHex, score, memo)
+        val bitmap = ColorPhoto.decode(photo, 600)
+        try {
+            colorRepo.saveFindRecord(pendingRecord, bitmap).getOrThrow()
+        } finally {
+            bitmap.recycle()
         }
     }
 
     override suspend fun remove(findId: String): List<FindRecord> = withContext(Dispatchers.IO) {
         val uid = auth.currentUser?.uid ?: return@withContext localStore.remove(findId)
-        localStore.remove(findId)
-        colorRepo.deleteFindRecord(findId, uid).getOrElse { e ->
-            Log.w("ColorHuntFind", "Firestore 삭제 실패", e)
-            read()
-        }
+        val remaining = colorRepo.deleteFindRecord(findId, uid).getOrThrow()
+        localStore.removeForOwner(findId, uid)
+        remaining
     }
 }
