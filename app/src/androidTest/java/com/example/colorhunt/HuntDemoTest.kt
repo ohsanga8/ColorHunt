@@ -94,6 +94,7 @@ class HuntDemoTest {
         compose.onNodeWithTag("tab-3").performClick()
         compose.onNodeWithText("테마 챌린지").assertExists()
         screenshot("04-challenges")
+        compose.onNodeWithTag("tab-1").performClick()
         val countBefore = vm.records.size
         val fixture = File(context.cacheDir, "test-regions.png")
         val image = Bitmap.createBitmap(400, 1000, Bitmap.Config.ARGB_8888)

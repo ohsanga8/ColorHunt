@@ -124,13 +124,14 @@ internal fun HomeScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
                 DashboardStat("평균 닮은 정도", HuntPalette.Sky, stats.averageSimilarity, "%", Modifier.weight(1f))
             } }
             item { Panel(Modifier.clickable { vm.tab = 1 }) {
-                val catalog = vm.collectibleColors
+                val catalog = vm.basicColors
                 val found = vm.collectedColorIds
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     DashboardLabel("도감", Color(0xFF8AB55A))
                     DashboardValue(catalog.count { it.colorId in found }, "/ ${catalog.size}색")
                 }
-                val recentColors = vm.records.distinctBy { it.colorId }.take(6)
+                val basicIds = catalog.map { it.colorId }.toSet()
+                val recentColors = vm.records.filter { it.colorId in basicIds }.distinctBy { it.colorId }.take(6)
                 if (recentColors.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (record in recentColors) {
                         Spacer(Modifier.weight(1f).height(14.dp).background(swatch(record.foundHex), RoundedCornerShape(4.dp)))

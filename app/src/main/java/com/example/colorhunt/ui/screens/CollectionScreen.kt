@@ -22,12 +22,9 @@ import androidx.compose.ui.unit.sp
 import com.example.colorhunt.R
 import com.example.colorhunt.model.ColorItem
 import com.example.colorhunt.model.FindRecord
-import com.example.colorhunt.model.ThemeChallenge
-import com.example.colorhunt.model.colorsForTheme
 import com.example.colorhunt.model.day
 import com.example.colorhunt.ui.HuntViewModel
 import com.example.colorhunt.ui.components.ColorGrid
-import com.example.colorhunt.ui.components.CollectionProgressMeter
 import com.example.colorhunt.ui.components.Panel
 import com.example.colorhunt.ui.components.RecordPhoto
 import com.example.colorhunt.ui.components.SectionTitle
@@ -41,9 +38,7 @@ import java.time.LocalDate
 @Composable
 internal fun CollectionScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
     val found = vm.collectedColorIds
-    val catalog = vm.collectibleColors
     val basic = vm.basicColors
-    val mission = vm.themes.flatMap { it.targetColorIds }.toSet()
     val colorsById = vm.colorsById
     var showCalendar by rememberSaveable { mutableStateOf(false) }
 
@@ -57,23 +52,14 @@ internal fun CollectionScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Column {
-                        Text(stringResource(R.string.collection_total), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                        Text("${catalog.count { it.colorId in found }} / ${catalog.size}",
+                        Text(stringResource(R.string.basic_colors), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                        Text("${basic.count { it.colorId in found }} / ${basic.size}",
                             fontWeight = FontWeight.ExtraBold, fontSize = 28.sp)
                     }
                     OutlinedButton(onClick = { showCalendar = true }) { Text(stringResource(R.string.collection_calendar)) }
                 }
             }
-            item {
-                Book(stringResource(R.string.basic_colors), basic.count { it.colorId in found }, basic.size, initial = true) {
-                    ColorGrid(basic, vm.records, 5, onColor)
-                }
-            }
-            item {
-                Book(stringResource(R.string.mission_collection), mission.count { it in found }, mission.size) {
-                    ThemeColorGroups(vm.themes, colorsById, vm.records, onColor)
-                }
-            }
+            item { Panel { ColorGrid(basic, vm.records, 5, onColor) } }
         }
 
     }
@@ -85,21 +71,6 @@ internal fun CollectionScreen(vm: HuntViewModel, onColor: (ColorItem) -> Unit) {
                 onColor(color)
             }
         }
-    }
-}
-
-@Composable
-private fun Book(title: String, count: Int, total: Int, initial: Boolean = false, content: @Composable () -> Unit) {
-    var open by rememberSaveable { mutableStateOf(initial) }
-    Panel {
-        Column(Modifier.fillMaxWidth().clickable { open = !open }) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surface, CircleShape), contentAlignment = Alignment.Center) { Text(if (open) "⌃" else "⌄") }
-            }
-            CollectionProgressMeter(count,total)
-        }
-        if (open) content()
     }
 }
 
@@ -186,24 +157,6 @@ private fun DailyCalendar(
                     Text(stringResource(R.string.collection_score, photo.foundHex, photo.similarityScore))
                     if (photo.memo.isNotBlank()) Text(photo.memo)
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ThemeColorGroups(
-    themes: List<ThemeChallenge>,
-    colorsById: Map<String, ColorItem>,
-    records: List<FindRecord>,
-    onColor: (ColorItem) -> Unit
-) {
-    for (theme in themes) {
-        val palette = colorsForTheme(theme, colorsById)
-        if (palette.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(theme.subtitle.ifBlank { theme.title }, fontWeight = FontWeight.SemiBold)
-                ColorGrid(palette, records, 5, onColor)
             }
         }
     }

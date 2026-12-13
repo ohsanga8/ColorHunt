@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -64,6 +65,7 @@ class HuntViewModel internal constructor(
     var error by mutableStateOf<String?>(null); private set
     var dailyColor by mutableStateOf<ColorItem?>(null); private set
     var tab by mutableStateOf(0)
+    var captureOriginTab by mutableIntStateOf(0); private set
     var target by mutableStateOf<ColorItem?>(null); private set
     var bitmap by mutableStateOf<Bitmap?>(null); private set
     var sampleX by mutableStateOf(0.5f); private set
@@ -157,6 +159,7 @@ class HuntViewModel internal constructor(
     fun start(color: ColorItem, original: FindRecord? = null) {
         if (busy) return
         discard()
+        if (tab != 2) captureOriginTab = tab
         replacingRecord = original
         target = color
         tab = 2

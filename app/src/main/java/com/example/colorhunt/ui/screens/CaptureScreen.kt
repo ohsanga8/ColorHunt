@@ -82,10 +82,9 @@ fun CaptureScreen(
 
     Box(modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 14.dp), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 460.dp).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            var front by rememberSaveable { mutableStateOf(false) }
-            var both by remember { mutableStateOf(false) }
+            val openAlbum = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             if (granted) {
-                CameraPreview(Modifier.fillMaxWidth().weight(1f), processing, onPhoto, onError, targetColor, front) { both = it }
+                CameraPreview(Modifier.fillMaxWidth().weight(1f), processing, onPhoto, onError, targetColor, openAlbum)
             } else {
                 Column(
                     Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(22.dp)).background(HuntPalette.SkyPale)
@@ -101,50 +100,49 @@ fun CaptureScreen(
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
                     }) { Text("권한 설정 열기") }
                 }
-            }
-            val buttonColors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = Color.White,
-                contentColor = HuntPalette.Ink
-            )
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                FilledIconButton(
-                    onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    enabled = !processing,
-                    modifier = Modifier.size(48.dp),
-                    colors = buttonColors
-                ) {
-                    Icon(painterResource(R.drawable.ic_album), stringResource(R.string.choose_from_album))
-                }
-                Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                    Row(
-                        Modifier.background(Color.White, CircleShape).padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Spacer(Modifier.size(30.dp).background(swatch(targetColor.hex), CircleShape))
-                        Column {
-                            Text(stringResource(R.string.capture_target), style = MaterialTheme.typography.labelSmall, color = HuntPalette.Muted)
-                            Text(targetColor.name, color = HuntPalette.Ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-                FilledIconButton(
-                    onClick = { front = !front },
-                    enabled = granted && both && !processing,
-                    modifier = Modifier.size(48.dp),
-                    colors = buttonColors
-                ) {
-                    Icon(painterResource(R.drawable.ic_camera_flip), stringResource(R.string.switch_camera))
-                }
+                CaptureControls(targetColor = targetColor, onAlbum = openAlbum, enabled = !processing)
             }
         }
     }
 }
 
 @Composable
-private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (File) -> Unit, onError: (String) -> Unit, target: ColorItem, front: Boolean, onBoth: (Boolean) -> Unit) {
+private fun ColumnScope.CaptureControls(
+    targetColor: ColorItem,
+    onAlbum: () -> Unit,
+    enabled: Boolean,
+    onFlip: (() -> Unit)? = null,
+    shutter: @Composable () -> Unit = {}
+) {
+    Row(
+        Modifier.align(Alignment.CenterHorizontally).background(Color.White, CircleShape).padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Spacer(Modifier.size(30.dp).background(swatch(targetColor.hex), CircleShape))
+        Column {
+            Text(stringResource(R.string.capture_target), style = MaterialTheme.typography.labelSmall, color = HuntPalette.Muted)
+            Text(targetColor.name, color = HuntPalette.Ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    val colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = HuntPalette.Ink)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        FilledIconButton(onClick = onAlbum, enabled = enabled, modifier = Modifier.size(48.dp), colors = colors) {
+            Icon(painterResource(R.drawable.ic_album), stringResource(R.string.choose_from_album))
+        }
+        shutter()
+        FilledIconButton(onClick = { onFlip?.invoke() }, enabled = enabled && onFlip != null, modifier = Modifier.size(48.dp), colors = colors) {
+            Icon(painterResource(R.drawable.ic_camera_flip), stringResource(R.string.switch_camera))
+        }
+    }
+}
+
+@Composable
+private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (File) -> Unit, onError: (String) -> Unit, target: ColorItem, onAlbum: () -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    var front by rememberSaveable { mutableStateOf(false) }
+    var both by remember { mutableStateOf(false) }
     val previewView = remember { PreviewView(context).apply {
         implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         scaleType = PreviewView.ScaleType.FILL_CENTER
@@ -169,7 +167,7 @@ private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (Fil
                     val cameraProvider = future.get(); provider = cameraProvider
                     val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
                     boundPreview = preview
-                    onBoth(cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) && cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA))
+                    both = cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) && cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
                     val selector = when {
                         front && cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
                         cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) -> CameraSelector.DEFAULT_BACK_CAMERA
@@ -232,30 +230,33 @@ private fun CameraPreview(modifier: Modifier, processing: Boolean, onPhoto: (Fil
                 }
             }
         }
-        Button(
-            onClick = {
-                if (!ready || capturing || processing) return@Button
-                capturing = true
-                val file = File(context.cacheDir, "capture-${UUID.randomUUID()}.jpg")
-                imageCapture.targetRotation = previewView.display?.rotation ?: android.view.Surface.ROTATION_0
-                try {
-                    imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), mainExecutor,
-                        object : ImageCapture.OnImageSavedCallback {
-                            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                                capturing = false
-                                if (active) latestPhoto(file) else file.delete()
-                            }
-                            override fun onError(exception: ImageCaptureException) {
-                                capturing = false; file.delete()
-                                if (active) latestError("촬영하지 못했어요. 카메라를 다시 열어 주세요.")
-                            }
-                        })
-                } catch (_: Exception) { capturing = false; file.delete(); latestError("촬영을 시작하지 못했어요. 다시 시도해 주세요.") }
-            }, enabled = ready && !capturing && !processing,
-            modifier = Modifier.align(Alignment.CenterHorizontally).size(72.dp).border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                .semantics { contentDescription = "촬영하기" }, contentPadding = PaddingValues(6.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), shape = CircleShape
-        ) { Box(Modifier.size(56.dp).clip(CircleShape).background(swatch(target.hex))) }
+        CaptureControls(targetColor = target, onAlbum = onAlbum, enabled = !processing && !capturing,
+            onFlip = if (both) ({ front = !front }) else null) {
+            Button(
+                onClick = {
+                    if (!ready || capturing || processing) return@Button
+                    capturing = true
+                    val file = File(context.cacheDir, "capture-${UUID.randomUUID()}.jpg")
+                    imageCapture.targetRotation = previewView.display?.rotation ?: android.view.Surface.ROTATION_0
+                    try {
+                        imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), mainExecutor,
+                            object : ImageCapture.OnImageSavedCallback {
+                                override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                                    capturing = false
+                                    if (active) latestPhoto(file) else file.delete()
+                                }
+                                override fun onError(exception: ImageCaptureException) {
+                                    capturing = false; file.delete()
+                                    if (active) latestError("촬영하지 못했어요. 카메라를 다시 열어 주세요.")
+                                }
+                            })
+                    } catch (_: Exception) { capturing = false; file.delete(); latestError("촬영을 시작하지 못했어요. 다시 시도해 주세요.") }
+                }, enabled = ready && !capturing && !processing,
+                modifier = Modifier.size(72.dp).border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                    .semantics { contentDescription = "촬영하기" }, contentPadding = PaddingValues(6.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), shape = CircleShape
+            ) { Box(Modifier.size(56.dp).clip(CircleShape).background(swatch(target.hex))) }
+        }
     }
 }
 

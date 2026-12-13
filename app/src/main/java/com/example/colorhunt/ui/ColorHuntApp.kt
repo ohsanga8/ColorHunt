@@ -54,7 +54,7 @@ private fun HuntScreens(vm: HuntViewModel) {
         detail = vm.target
         detailFindId = original.findId
         vm.closeCapture()
-        vm.tab = 1
+        vm.tab = vm.captureOriginTab
     }
     LaunchedEffect(vm.savedRecord) {
         if (vm.savedRecord != null && vm.replacingRecord != null) {
@@ -66,7 +66,7 @@ private fun HuntScreens(vm: HuntViewModel) {
         when {
             detail != null -> { detail = null; detailFindId = null }
             vm.replacingRecord != null && !vm.busy -> returnToOriginal()
-            vm.target != null -> { vm.closeCapture(); if (!vm.busy) vm.tab = 0 }
+            vm.target != null -> { vm.closeCapture(); if (!vm.busy) vm.tab = vm.captureOriginTab }
             vm.tab == 5 -> vm.tab = previousTab
             else -> vm.tab = 0
         }
@@ -114,9 +114,15 @@ private fun HuntScreens(vm: HuntViewModel) {
                     }
                     target != null -> Column {
                         if (saved != null) {
+                            val inChallenge = vm.captureOriginTab == 3 || (vm.basicColors.none { it.colorId == target.colorId } &&
+                                vm.themes.any { target.colorId in it.targetColorIds })
                             CollectionCompleteScreen(
                                 target, saved, vm.records.count { it.colorId == target.colorId },
-                                onContinue = vm::retake, onViewCollection = { navigate(1); detail = target }
+                                inChallenge = inChallenge, onContinue = vm::retake, onViewCollection = {
+                                    navigate(if (inChallenge) 3 else 1)
+                                    detail = target
+                                    detailFindId = saved.findId
+                                }
                             )
                         } else if (vm.bitmap == null) CaptureScreen(target, vm.busy, vm::acceptPhoto, vm::importPhoto, vm::report)
                         else CaptureReviewScreen(vm, target)
