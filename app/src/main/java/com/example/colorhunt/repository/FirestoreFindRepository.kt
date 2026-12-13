@@ -58,22 +58,31 @@ class FirestoreFindRepository(
         score: Int,
         memo: String
     ): FindRecord = withContext(Dispatchers.IO) {
-        val localRecord = localStore.save(photo, colorId, foundHex, score, memo)
-        val uid = auth.currentUser?.uid ?: return@withContext localRecord
+        // 게스트 상태일 때만 공용 로컬 저장소에 기록해 로그아웃 후 계정 간 데이터가 섞이지 않도록 분리
+        val uid = auth.currentUser?.uid
+            ?: return@withContext localStore.save(photo, colorId, foundHex, score, memo)
 
         val bitmap = BitmapFactory.decodeFile(photo.absolutePath)
+        val pendingRecord = FindRecord(
+            uid = uid,
+            colorId = colorId,
+            foundHex = foundHex,
+            similarityScore = score,
+            memo = memo,
+            createdAt = System.currentTimeMillis()
+        )
         colorRepo.saveFindRecord(
-            record = localRecord.copy(uid = uid),
+            record = pendingRecord,
             capturedBitmap = bitmap
         ).getOrElse { e ->
-            Log.w("ColorHuntFind", "Firestore 저장 실패(로컬에는 저장됨)", e)
-            localRecord
+            Log.w("ColorHuntFind", "Firestore 저장 실패(로컬에 임시 저장)", e)
+            localStore.save(photo, colorId, foundHex, score, memo)
         }
     }
 
     override suspend fun remove(findId: String): List<FindRecord> = withContext(Dispatchers.IO) {
+        val uid = auth.currentUser?.uid ?: return@withContext localStore.remove(findId)
         localStore.remove(findId)
-        val uid = auth.currentUser?.uid ?: return@withContext localStore.read()
         colorRepo.deleteFindRecord(findId, uid).getOrElse { e ->
             Log.w("ColorHuntFind", "Firestore 삭제 실패", e)
             read()
