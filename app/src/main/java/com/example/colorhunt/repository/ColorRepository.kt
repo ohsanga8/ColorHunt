@@ -12,6 +12,7 @@ import com.example.colorhunt.util.ImageBase64Helper
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.tasks.await
 import org.json.JSONArray
 import java.time.DayOfWeek
@@ -120,12 +121,12 @@ class ColorRepository(
         }.await()
     }
 
-    suspend fun getAllColors(): Result<List<ColorItem>> = runCatching {
-        colorsCollection.get().await().toObjects(ColorItem::class.java)
+    suspend fun getAllColors(source: Source = Source.DEFAULT): Result<List<ColorItem>> = runCatching {
+        colorsCollection.get(source).await().toObjects(ColorItem::class.java)
     }
 
-    suspend fun getAllThemes(): Result<List<ThemeChallenge>> = runCatching {
-        themesCollection.get().await().toObjects(ThemeChallenge::class.java)
+    suspend fun getAllThemes(source: Source = Source.DEFAULT): Result<List<ThemeChallenge>> = runCatching {
+        themesCollection.get(source).await().toObjects(ThemeChallenge::class.java)
     }
 
     /**
