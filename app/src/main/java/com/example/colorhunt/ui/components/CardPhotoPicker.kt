@@ -77,10 +77,10 @@ private fun CardPhotoSheet(
             .groupBy { it.day() }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(.85f).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().imePadding().fillMaxHeight(.85f).padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.card_pick_photo), style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.card_search_color)) })
+                modifier = Modifier.fillMaxWidth().keepInputVisible(), label = { Text(stringResource(R.string.card_search_color)) })
             if (groups.isEmpty()) {
                 Text(stringResource(R.string.card_no_matching_photos), Modifier.padding(vertical = 16.dp))
             } else {

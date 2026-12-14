@@ -3,6 +3,8 @@ package com.example.colorhunt.ui
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import android.widget.Toast
+import com.example.colorhunt.util.GalleryImages
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +40,40 @@ class HuntViewModel internal constructor(
         private set
     var screenMode by mutableStateOf(preferences.getString("mode", "시스템") ?: "시스템")
         private set
+
+    var savingToGallery by mutableStateOf(false)
+        private set
+
+    fun downloadPhoto(record: FindRecord, mime: String) = saveToGallery {
+        val file = finds.photoFile(record)
+        GalleryImages.save(getApplication<Application>().contentResolver, mime) { out ->
+            file.inputStream().use { it.copyTo(out) }
+        }
+    }
+
+    fun downloadCard(image: Bitmap) = saveToGallery {
+        GalleryImages.save(getApplication<Application>().contentResolver, "image/png") { out ->
+            check(image.compress(Bitmap.CompressFormat.PNG, 100, out))
+        }
+    }
+
+    private fun saveToGallery(write: suspend () -> Unit) {
+        if (savingToGallery) return
+        savingToGallery = true
+        viewModelScope.launch {
+            val message = try {
+                withContext(Dispatchers.IO) { write() }
+                "갤러리의 ColorHunt 앨범에 저장했어요."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                "갤러리에 저장하지 못했어요. 다시 시도해 주세요."
+            } finally {
+                savingToGallery = false
+            }
+            Toast.makeText(getApplication<Application>(), message, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     fun rename(value: String) {
         nickname = value.take(12)

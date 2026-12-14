@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import com.example.colorhunt.ui.components.keepInputVisible
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -142,7 +143,7 @@ internal fun ProfileAccountScreen(
                     onValueChange = { name = it.take(12); errorMessage = null },
                     label = { Text("닉네임") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().keepInputVisible()
                 )
             }
             OutlinedTextField(
@@ -150,14 +151,14 @@ internal fun ProfileAccountScreen(
                 onValueChange = { email = it; errorMessage = null },
                 label = { Text("이메일") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().keepInputVisible()
             )
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it; errorMessage = null },
                 label = { Text("비밀번호 (6자 이상)") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().keepInputVisible(),
                 visualTransformation = PasswordVisualTransformation()
             )
 
