@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.colorhunt.R
+import com.example.colorhunt.ui.components.keepInputVisible
 import com.example.colorhunt.ui.HuntViewModel
 import com.example.colorhunt.ui.components.EmptyBox
 import com.example.colorhunt.ui.components.CardPhotoPicker
@@ -45,21 +46,6 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
     var found by rememberSaveable { mutableStateOf(true) }
     var caption by rememberSaveable(record?.findId) { mutableStateOf(record?.memo.orEmpty().take(24)) }
     var sharing by remember { mutableStateOf(false) }
-    var exportCard by remember { mutableStateOf<Bitmap?>(null) }
-    val saveCard = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        val image = exportCard
-        exportCard = null
-        if (uri != null && image != null) scope.launch {
-            try {
-                withContext(Dispatchers.IO) {
-                    requireNotNull(context.contentResolver.openOutputStream(uri)).use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-                }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                vm.report("카드 이미지를 저장하지 못했어요.")
-            }
-        }
-    }
     val color = vm.colorsById[record?.colorId]
     var attempt by remember { mutableIntStateOf(0) }
     val previewResult = key(record, color, overlay, found, caption, vm, attempt) {
@@ -102,10 +88,7 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
                         when {
                             preview != null -> Image(
                                 preview.asImageBitmap(), "공유 카드 미리보기", Modifier.fillMaxSize().pointerInput(preview) {
-                                    detectTapGestures(onLongPress = {
-                                        exportCard = preview
-                                        saveCard.launch("ColorHunt.png")
-                                    })
+                                    detectTapGestures(onLongPress = { vm.downloadCard(preview) })
                                 }
                             )
                             previewResult == null -> Text(stringResource(R.string.card_loading), color = HuntPalette.Muted)
@@ -120,7 +103,7 @@ internal fun CardsScreen(vm: HuntViewModel, selectedId: String?, onSelect: (Stri
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         TextField(value = caption, onValueChange = { caption = it.take(24) },
                             placeholder = { Text("문구를 입력해 보세요", fontSize = 14.sp) }, singleLine = true,
-                            modifier = Modifier.weight(1f), colors = TextFieldDefaults.colors(
+                            modifier = Modifier.weight(1f).keepInputVisible(), colors = TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent))
                         Button(onClick = {
                             val bitmap = preview ?: return@Button

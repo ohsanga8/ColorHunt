@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.colorhunt.R
+import com.example.colorhunt.ui.components.keepInputVisible
 import com.example.colorhunt.model.ColorItem
 import com.example.colorhunt.ui.HuntViewModel
 import com.example.colorhunt.ui.components.CaptureScore
@@ -72,7 +73,8 @@ internal fun CaptureReviewScreen(vm: HuntViewModel, target: ColorItem) {
             }
             if (result?.passed == true && vm.replacingRecord == null) item {
                 OutlinedTextField(value = vm.memo, onValueChange = { vm.memo = it.take(120) }, enabled = !vm.busy,
-                    placeholder = { Text("이 순간의 메모 (선택)") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(8.dp), maxLines = 3)
+                    placeholder = { Text("이 순간의 메모 (선택)") }, modifier = Modifier.fillMaxWidth().keepInputVisible(),
+                    shape = RoundedCornerShape(8.dp), maxLines = 3)
             }
             item {
                 val gallery = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->

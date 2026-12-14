@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +33,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,10 +42,7 @@ internal fun ColorDetailSheet(color: ColorItem, vm: HuntViewModel, onDismiss: ()
     val records = vm.records.filter { it.colorId == color.colorId }
     val pager = rememberPagerState(initialPage = records.indexOfFirst { it.findId == initialFindId }.coerceAtLeast(0)) { records.size }
     val selected = records.getOrNull(pager.currentPage)
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
-    var exportId by rememberSaveable { mutableStateOf<String?>(null) }
     val mime by key(selected, vm.finds) {
         produceState<String?>(null) {
             if (selected != null) {
@@ -62,23 +57,6 @@ internal fun ColorDetailSheet(color: ColorItem, vm: HuntViewModel, onDismiss: ()
                     if (e is CancellationException) throw e
                     null
                 }
-            }
-        }
-    }
-    val download = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime ?: "image/jpeg")) { uri ->
-        val record = records.find { it.findId == exportId }
-        exportId = null
-        if (uri != null && record != null) scope.launch {
-            try {
-                val file = vm.finds.photoFile(record)
-                withContext(Dispatchers.IO) {
-                    file.inputStream().use { input ->
-                        requireNotNull(context.contentResolver.openOutputStream(uri)).use { input.copyTo(it) }
-                    }
-                }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                vm.report("사진을 저장하지 못했어요.")
             }
         }
     }
@@ -132,10 +110,8 @@ internal fun ColorDetailSheet(color: ColorItem, vm: HuntViewModel, onDismiss: ()
                         Button(onClick = { onCard(selected.findId) }, modifier = Modifier.weight(1.2f), colors = buttons, contentPadding = PaddingValues(4.dp)) { Text("카드 만들기", fontSize = 13.sp) }
                         Button(onClick = onCapture, modifier = Modifier.weight(1f), colors = buttons, contentPadding = PaddingValues(4.dp)) { Text("사진 추가", fontSize = 13.sp) }
                         IconButton(onClick = {
-                            exportId = selected.findId
-                            val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "jpg"
-                            download.launch("${color.name}.$ext")
-                        }, enabled = mime != null, modifier = Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { Icon(painterResource(R.drawable.ic_photo_download), "사진 저장") }
+                            mime?.let { vm.downloadPhoto(selected, it) }
+                        }, enabled = mime != null && !vm.savingToGallery, modifier = Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { Icon(painterResource(R.drawable.ic_photo_download), "사진 저장") }
                         IconButton(onClick = { deleteId = selected.findId }, enabled = !vm.busy,
                             modifier = Modifier.background(MaterialTheme.colorScheme.surface, CircleShape)) { Icon(painterResource(R.drawable.ic_photo_delete), "이 사진 삭제", tint = Color(0xFFD54836)) }
                     }

@@ -103,7 +103,7 @@ private fun HuntScreens(vm: HuntViewModel) {
                 endY = fadeHeight
             )
         }
-        Box(Modifier.fillMaxSize().background(backdrop).padding(padding)) {
+        Box(Modifier.fillMaxSize().background(backdrop).padding(padding).consumeWindowInsets(padding).imePadding()) {
             CompositionLocalProvider(LocalOpenProfile provides { previousTab = vm.tab; navigate(5) }) {
                 val target = vm.target
                 val saved = vm.savedRecord

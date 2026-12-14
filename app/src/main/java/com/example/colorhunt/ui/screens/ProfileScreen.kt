@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import com.example.colorhunt.ui.components.keepInputVisible
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -84,7 +85,7 @@ internal fun ProfileScreen(vm: HuntViewModel, back: () -> Unit) {
                                 value = vm.nickname,
                                 onValueChange = vm::rename,
                                 singleLine = true,
-                                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "닉네임" },
+                                modifier = Modifier.fillMaxWidth().keepInputVisible().semantics { contentDescription = "닉네임" },
                                 textStyle = androidx.compose.ui.text.TextStyle(
                                     fontSize = 19.sp,
                                     fontWeight = FontWeight.Bold,
